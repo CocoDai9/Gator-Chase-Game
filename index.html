@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173e39">
+  <title>Gator Chase</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Gator Chase</h1>
+    </div>
+    <button id="pause" disabled="disabled">Pause</button>
+  </header>
+  <div class="stats">
+    <span id="end"></span>
+    <span id="score"></span>
+  </div>
+  <div class="pond">
+    <canvas aria-label="Pond. Hold or drag to steer the gator."></canvas>
+    <div class="cover" id="cover">
+      <div class="card">
+        <h2 id="title">Catch 20 swimmers</h2>
+        <p id="info">Each new swimmer is faster than the last. Move the joystick to steer. When a swimmer enters the gold ring, tap Catch. When the lights go out, follow the ripples.</p>
+        <button id="start">Play</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div id="stick" role="group" aria-label="Steering joystick. Drag in any direction.">
+      <div id="knob"></div>
+    </div>
+    <span id="hint"></span>
+    <button id="catchBtn" disabled="disabled">Catch</button>
+  </footer>
+</main>
+</body>
+</html>

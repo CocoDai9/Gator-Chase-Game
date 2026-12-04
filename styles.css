@@ -1,0 +1,198 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #163e39;
+  color: #fff3cf;
+  font: 16px "Trebuchet MS","PingFang SC",sans-serif;
+}
+
+main {
+  width: min(100%,480px);
+  padding: 16px;
+}
+
+header,footer,.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 {
+  font-size: clamp(26px,7vw,38px);
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+.en {
+  font: bold 12px monospace;
+  letter-spacing: 2px;
+  color: #a8d6b0;
+}
+
+button {
+  font: inherit;
+  font-weight: bold;
+  color: #163e39;
+  border: none;
+  background: #ffca68;
+  border-radius: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: translateY(2px);
+}
+
+button:disabled {
+  opacity: .55;
+}
+
+header button {
+  background: #31534d;
+  color: white;
+  padding: 9px 13px;
+}
+
+.stats {
+  font-weight: bold;
+  margin: 12px 0 8px;
+  font-size: 14px;
+}
+
+.pond {
+  position: relative;
+  border: 4px solid #9dd9ac;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #92d7c1;
+}
+
+canvas {
+  width: 100%;
+  height: min(54svh,490px);
+  display: block;
+  touch-action: none;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: #123f391e;
+  padding: 16px;
+  text-align: center;
+}
+
+.card {
+  background: #fff2d1;
+  color: #183e36;
+  border: 3px solid #214d41;
+  box-shadow: 0 6px #214d4166;
+  border-radius: 22px;
+  padding: 22px;
+  max-width: 310px;
+}
+
+.card h2 {
+  margin: 0;
+}
+
+.card p {
+  line-height: 1.55;
+  margin: 10px 0 16px;
+}
+
+.cover[hidden] {
+  display: none;
+}
+
+footer {
+  margin-top: 12px;
+}
+
+footer span {
+  color: #d2e7d2;
+  font-size: 14px;
+}
+
+footer button {
+  min-width: 108px;
+}
+
+p {
+  margin: 0;
+}
+
+#stick {
+  flex: none;
+  position: relative;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 2px solid #85bc9d;
+  background: radial-gradient(circle,#466d5b 0 46%,#31584b 47%);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+#knob {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+  background: #a5d3ab;
+  border: 3px solid #c9e5c0;
+  box-shadow: 0 3px 0 #1f4439;
+  pointer-events: none;
+}
+
+#hint {
+  text-align: center;
+  flex: 1;
+}
+
+footer button {
+  min-width: 78px;
+  min-height: 52px;
+}
+
+footer {
+  user-select: none;
+}
+
+.stats {
+  min-height: 44px;
+  margin: 4px 0;
+}
+
+.pond.night {
+  border-color: #74b9cb;
+}
+
+.card {
+  max-height: 100%;
+  overflow: auto;
+}
+
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover[hidden] {
+  display: none;
+}
