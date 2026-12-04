@@ -9,4 +9,3 @@ Open this folder in VS Code. Double-click index.html in Finder to play offline. 
 Use the arrow keys to steer and Space to catch, or use the joystick and Catch button. Catch 20 swimmers to finish a round.
 
 To tune the difficulty, edit the speed calculation inside swimmer(). The opening swimmers move at 63 game units per second. Each new arrival gains another 4. The daylightSeconds and nightSeconds constants set the light cycle.
-# Gator-Chase-Game-
