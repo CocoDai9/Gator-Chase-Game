@@ -159,11 +159,6 @@ p {
   pointer-events: none;
 }
 
-#hint {
-  text-align: center;
-  flex: 1;
-}
-
 footer button {
   min-width: 78px;
   min-height: 52px;

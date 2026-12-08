@@ -120,7 +120,6 @@ function start() {
         reset();
     }
     state('play');
-    by('hint').textContent = '';
 }
 function grab() {
     if (mode !== 'play' || flash > 0)
@@ -137,7 +136,6 @@ function grab() {
     flash = .28;
     burst = { x: tip.x, y: tip.y, hit: !!nearest };
     if (!nearest) {
-        by('hint').textContent = 'Move closer. Catch a swimmer inside the ring.';
         return;
     }
     if (runners.length === startingSpots.length)
@@ -146,7 +144,6 @@ function grab() {
     count++;
     chain.push({ ...chain[chain.length - 1] });
     update();
-    by('hint').textContent = 'Caught! Your tail grew.';
     if (count === catchGoal)
         state('won');
 }
