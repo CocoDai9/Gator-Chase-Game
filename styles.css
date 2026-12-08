@@ -196,3 +196,68 @@ footer {
 .cover[hidden] {
   display: none;
 }
+
+/* Handheld-inspired shell and crisp pixel framebuffer. */
+body {
+  background: #182c30;
+  background-image: linear-gradient(45deg, #20373a 25%, transparent 25%, transparent 75%, #20373a 75%),
+    linear-gradient(45deg, #20373a 25%, transparent 25%, transparent 75%, #20373a 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  font-family: 'Courier New', monospace;
+}
+main {
+  margin: 12px 0;
+  background: #294841;
+  border: 4px solid #101f27;
+  box-shadow: inset 3px 3px #527264, inset -3px -3px #18322e, 8px 8px #101f27;
+}
+h1 {
+  font-size: clamp(22px, 6vw, 32px);
+  letter-spacing: -1.5px;
+  text-transform: uppercase;
+  text-shadow: 3px 3px #132b29;
+}
+button, header button {
+  border: 3px solid #142e2b;
+  border-radius: 0;
+  background: #edc979;
+  color: #183830;
+  box-shadow: inset 2px 2px #fff1bf, inset -2px -2px #b59153, 0 4px #112825;
+  text-transform: uppercase;
+  padding: 10px 14px;
+}
+button:active { box-shadow: inset 2px 2px #b59153; }
+button:focus-visible { outline: 3px dashed #fff1bf; outline-offset: 4px; }
+.pond {
+  border: 4px solid #102e29;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px #6a9273;
+}
+canvas { image-rendering: pixelated; }
+.stats { color: #d7e6ac; font-size: 13px; }
+.cover { background: #122c294d; padding: 12px; }
+.card {
+  border: 4px solid #183830;
+  border-radius: 0;
+  padding: 18px;
+  background: #e3e4b1;
+  box-shadow: 6px 6px #102724;
+}
+.card h2 { font-size: 23px; text-transform: uppercase; }
+.card p { font-size: 16px; line-height: 1.4; }
+#stick {
+  border: 3px solid #102e29;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 43%, #466c56 43%, #466c56 57%, transparent 57%),
+    linear-gradient(transparent 43%, #466c56 43%, #466c56 57%, transparent 57%), #203d37;
+  box-shadow: inset 2px 2px #17302c, 2px 2px #6a9273;
+}
+#knob {
+  border: 3px solid #17392e;
+  border-radius: 0;
+  background: #a0be7a;
+  box-shadow: inset 2px 2px #d6e6a9, inset -2px -2px #718e57, 2px 3px #102e29;
+}
+footer span { font-size: 12px; }
+@media (max-width: 360px) { main { padding: 10px; } header button { padding: 8px; } }

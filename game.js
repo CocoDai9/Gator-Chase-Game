@@ -115,8 +115,13 @@ function state(next) {
         by('start').textContent = next === 'won' ? 'Play again' : 'Resume';
     }
 }
-function start() { if (mode !== 'paused')
-    reset(); state('play'); by('hint').textContent = ''; }
+function start() {
+    if (mode !== 'paused') {
+        reset();
+    }
+    state('play');
+    by('hint').textContent = '';
+}
 function grab() {
     if (mode !== 'play' || flash > 0)
         return;
@@ -200,85 +205,105 @@ function tick(dt) {
     if (dark)
         ripples = ripples.filter(r => elapsed - r.start < 1);
 }
-function oval(x, y, rx, ry, color) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); }
+
+// Sprites are drawn on a 180 × 195 framebuffer and enlarged without smoothing.
+const pixelColors = {
+    o: '#173b36', g: '#529b50', l: '#a4d467', e: '#fff1bf',
+    b: '#203344', s: '#ffd28b', w: '#d3f5db'
+};
+const gatorSprite = [
+    '..ooo.......',
+    '.oeeoooooo..',
+    'ogebllllllo.',
+    'ogggggggglgo',
+    'ogggggggglgo',
+    'ogebllllllo.',
+    '.oeeoooooo..',
+    '..ooo.......'
+];
+const swimmerSprite = [
+    '..cccc..',
+    '.cccccc.',
+    'cccccccc',
+    '.ssssss.',
+    '.sbsbss.',
+    '..ssss..',
+    '.oowwoo.',
+    'oo....oo'
+];
+function sprite(rows, x, y, colors) {
+    const left = Math.round(x - rows[0].length / 2);
+    const top = Math.round(y - rows.length / 2);
+    rows.forEach((row, sy) => {
+        [...row].forEach((key, sx) => {
+            if (key === '.') return;
+            c.fillStyle = colors[key];
+            c.fillRect(left + sx, top + sy, 1, 1);
+        });
+    });
+}
 function draw() {
-    let rect = canvas.getBoundingClientRect(), dpi = Math.min(devicePixelRatio || 1, 2), w = Math.round(rect.width * dpi), h = Math.round(rect.height * dpi);
-    if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+    if (canvas.width !== W / 2 || canvas.height !== H / 2) {
+        canvas.width = W / 2;
+        canvas.height = H / 2;
     }
-    c.setTransform(w / W, 0, 0, h / H, 0, 0);
-    c.fillStyle = dark ? '#102b39' : '#92d7c1';
-    c.fillRect(0, 0, W, H);
-    c.strokeStyle = dark ? '#193644' : '#80cbb5';
-    c.lineWidth = 1;
-    c.beginPath();
-    for (let x = 0; x < W; x += 30) {
-        c.moveTo(x, 0);
-        c.lineTo(x, H);
+    c.imageSmoothingEnabled = false;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = dark ? '#142735' : '#7fb9a0';
+    c.fillRect(0, 0, W / 2, H / 2);
+    // Small offset wave tiles evoke handheld-era water.
+    for (let y = 6; y < H / 2; y += 15) {
+        for (let x = 4; x < W / 2; x += 22) {
+            const offset = (Math.floor(y / 15) % 2) * 7;
+            c.fillStyle = dark ? '#1d3945' : '#97c9a9';
+            c.fillRect(x + offset, y, 5, 1);
+            c.fillRect(x + offset + 5, y - 1, 3, 1);
+        }
     }
-    for (let y = 0; y < H; y += 30) {
-        c.moveTo(0, y);
-        c.lineTo(W, y);
+    c.fillStyle = dark ? '#29464b' : '#376953';
+    c.fillRect(0, 0, 3, H / 2);
+    c.fillRect(W / 2 - 3, 0, 3, H / 2);
+    c.fillRect(0, 0, W / 2, 3);
+    c.fillRect(0, H / 2 - 3, W / 2, 3);
+    for (const [x, y] of [[9, 13], [160, 174], [12, 124], [139, 12]]) {
+        sprite(['..gg..', '.gllgg', 'gllllg', '.gg.gg'], x, y, pixelColors);
     }
-    c.stroke();
-    for (const [x, y] of [[12, 18], [30, 11], [338, 365], [355, 350], [9, 250], [275, 12]]) {
-        oval(x, y, 11, 7, dark ? '#28525a' : '#67b588');
-        c.fillStyle = dark ? '#102b39' : '#92d7c1';
-        c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(x + 12, y);
-        c.lineTo(x + 10, y - 4);
-        c.fill();
-    }
-    if (dark)
-        drawRipples();
-    for (const r of runners) {
-        if (dark && Math.hypot(r.x - chain[0].x, r.y - chain[0].y) > 24)
-            continue;
-        oval(r.x, r.y + 6, 11, 4, '#65b8a7');
-        oval(r.x, r.y, 8, 9, '#3b5c53');
-        oval(r.x, r.y, 6.5, 7, '#ffdcaa');
-        oval(r.x, r.y - 4, 8, 5, r.color);
-        oval(r.x - 2, r.y + 1, 1, 1, '#24493c');
-        oval(r.x + 3, r.y + 1, 1, 1, '#24493c');
-    }
-    const body = chain, tip = chain[0];
-    c.strokeStyle = '#ffe798';
-    c.lineWidth = 2;
-    c.setLineDash([4, 4]);
-    c.beginPath();
-    c.arc(tip.x, tip.y, 35, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-    for (let i = body.length - 1; i >= 0; i--) {
-        const p = body[i], q = body[i + 1] || body[i - 1];
+    if (dark) {
         c.save();
-        c.translate(p.x, p.y);
-        c.rotate(Math.atan2(p.y - q.y, p.x - q.x));
-        if (!i) {
-            oval(1, 0, 15, 10, '#234e3f');
-            oval(3, 0, 14, 8, '#70ad50');
-            for (const sy of [-7, 7]) {
-                oval(-2, sy, 4, 4, '#ffe9a7');
-                oval(-1, sy, 2, 2, '#203e35');
-            }
-            oval(13, -3, 1.3, 1.3, '#254635');
-            oval(13, 3, 1.3, 1.3, '#254635');
-        }
-        else {
-            let s = i === body.length - 1 ? 6 : 10;
-            oval(0, 0, s + 2, s, '#30694b');
-            oval(0, -1, s, s - 2, '#77b557');
-            oval(0, -2, 3, 2, '#407f45');
-        }
+        c.scale(.5, .5);
+        drawRipples();
+        c.restore();
+    }
+    for (const r of runners) {
+        if (dark && Math.hypot(r.x - chain[0].x, r.y - chain[0].y) > 24) continue;
+        sprite(swimmerSprite, r.x / 2, r.y / 2, {...pixelColors, c: r.color});
+    }
+    const tip = chain[0];
+    // A dotted circular catch boundary keeps the original 35-unit range.
+    c.fillStyle = '#ffe49a';
+    for (let i = 0; i < 24; i++) {
+        const angle = i * Math.PI / 12;
+        c.fillRect(Math.round((tip.x + Math.cos(angle) * 35) / 2),
+            Math.round((tip.y + Math.sin(angle) * 35) / 2), 1, 1);
+    }
+    for (let i = chain.length - 1; i >= 0; i--) {
+        const p = chain[i], q = chain[i + 1] || chain[i - 1];
+        c.save();
+        c.translate(Math.round(p.x / 2), Math.round(p.y / 2));
+        // Four crisp orientations avoid blurred diagonal sprite edges.
+        c.rotate(Math.round(Math.atan2(p.y - q.y, p.x - q.x) / (Math.PI / 2)) * Math.PI / 2);
+        const body = i === chain.length - 1
+            ? ['..oo..', '.oggo.', 'ogllgo', '.oggo.', '..oo..']
+            : ['.oooo.', 'ogllgo', 'oggggo', 'ogllgo', '.oooo.'];
+        sprite(i === 0 ? gatorSprite : body, 0, 0, pixelColors);
         c.restore();
     }
     if (flash > 0 && burst) {
-        c.strokeStyle = burst.hit ? '#fff7bf' : '#f6eee3';
-        c.beginPath();
-        c.arc(burst.x, burst.y, 35 * (1 - flash / .32), 0, Math.PI * 2);
-        c.stroke();
+        c.fillStyle = burst.hit ? '#fff1bf' : '#edb080';
+        const size = Math.round(4 + (1 - flash / .28) * 15);
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            c.fillRect(Math.round(burst.x / 2 + dx * size), Math.round(burst.y / 2 + dy * size), 2, 2);
+        }
     }
 }
 function frame(t) { if (mode === 'play')
@@ -311,3 +336,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
     state('paused'); });
 reset();
 requestAnimationFrame(frame);
+
+// Try on page load, then retry on interaction if autoplay was blocked.
+const backgroundMusic = by('backgroundMusic');
+function playBackgroundMusic() {
+    if (!backgroundMusic.paused) return;
+    backgroundMusic.play().then(() => {
+        document.removeEventListener('pointerdown', playBackgroundMusic);
+        document.removeEventListener('keydown', playBackgroundMusic);
+    }).catch(error => {
+        if (error.name !== 'NotAllowedError') {
+            console.warn('Background music could not start.', error);
+        }
+    });
+}
+document.addEventListener('pointerdown', playBackgroundMusic);
+document.addEventListener('keydown', playBackgroundMusic);
+playBackgroundMusic();
