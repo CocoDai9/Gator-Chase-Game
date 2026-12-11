@@ -2112,7 +2112,9 @@ window.addEventListener('keyup', e => {
   keys.delete(normalizeKey(e.key));
 });
 
-//
+/* =================================
+   CLEAR INPUT WHEN WINDOW LOSES FOCUS
+================================= */
 
 window.addEventListener('blur', () => {
   keys.clear();
@@ -2122,7 +2124,9 @@ window.addEventListener('blur', () => {
   centerStick();
 });
 
-//
+/* =================================
+   AUTO PAUSE WHEN TAB IS HIDDEN
+================================= */
 
 document.addEventListener('visibilitychange', () => {
   if (
@@ -2133,7 +2137,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-//
+/* =================================
+   INITIALIZE
+================================= */
 
 applyTheme(0);
 
