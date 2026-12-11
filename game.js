@@ -358,9 +358,9 @@ let bombs = [];
 
 let nextBombSpawn = 0;
 
-const MAX_BOMBS = 2;
-const BOMB_SPAWN_MIN = 7;
-const BOMB_SPAWN_MAX = 12;
+const MAX_BOMBS = 3;
+const BOMB_SPAWN_MIN = 5;
+const BOMB_SPAWN_MAX = 10;
 
 function makeBomb(x, y) {
   return {
