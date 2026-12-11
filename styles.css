@@ -49,6 +49,7 @@ body {
 
 html {
   background: #eeede7;
+  touch-action: manipulation;
 }
 
 body {
@@ -60,17 +61,14 @@ body {
   justify-content: center;
 
   padding: 4px 18px;
-
   overflow: hidden;
 
   background-color: var(--page);
-
-  background-image:
-    radial-gradient(
-      circle,
-      var(--dot) 2px,
-      transparent 2.5px
-    );
+  background-image: radial-gradient(
+    circle,
+    var(--dot) 2px,
+    transparent 2.5px
+  );
 
   background-size: 22px 22px;
   background-position: 0 0;
@@ -78,25 +76,21 @@ body {
 
   color: var(--ink);
   font-family: var(--pixel);
+  touch-action: manipulation;
 }
-
-/* Subtle background vignette */
 
 body::before {
   content: "";
-
   position: fixed;
   inset: 0;
-
   pointer-events: none;
   z-index: 0;
 
-  background:
-    radial-gradient(
-      ellipse at center,
-      transparent 45%,
-      rgba(10, 35, 24, 0.28) 100%
-    );
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    rgba(10, 35, 24, 0.28) 100%
+  );
 }
 
 button {
