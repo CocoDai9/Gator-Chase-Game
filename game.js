@@ -1,352 +1,1194 @@
+
 'use strict';
-const by = id => document.getElementById(id), canvas = document.querySelector('canvas'), c = canvas.getContext('2d');
-const W = 360, H = 390, catchGoal = 20, colors = ['#ff985f', '#ed767a', '#af9ade', '#ffcc64', '#80a7ea', '#f29bc2'];
-let chain, runners, count, mode = 'ready', target = null, keys = new Set(), flash = 0, elapsed = 0, last = 0, burst = null;
-const stick = by('stick'), knob = by('knob');
-let stickPointer = null, stickX = 0, stickY = 0;
-function centerStick() {
-    stickPointer = null;
-    stickX = stickY = 0;
-    knob.style.transform = '';
-}
-function moveStick(event) {
-    if (event.pointerId !== stickPointer)
-        return;
-    const bounds = stick.getBoundingClientRect();
-    const radius = (bounds.width - knob.offsetWidth) / 2;
-    const x = (event.clientX - bounds.left - bounds.width / 2) / radius;
-    const y = (event.clientY - bounds.top - bounds.height / 2) / radius;
-    const scale = Math.max(1, Math.hypot(x, y));
-    stickX = x / scale;
-    stickY = y / scale;
-    knob.style.transform = 'translate(' + stickX * radius + 'px,' + stickY * radius + 'px)';
-}
-stick.onpointerdown = event => {
-    if (mode !== 'play' || stickPointer !== null)
-        return;
-    target = null;
-    stickPointer = event.pointerId;
-    stick.setPointerCapture(stickPointer);
-    moveStick(event);
+
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+
+const W = 360, H = 330, GOAL = 20;
+
+const palette = {
+  outline: '#244b24',
+  deep: '#315d2b',
+  mid: '#5d8b35',
+  light: '#b8d75a',
+  cream: '#e4ef9b'
 };
-stick.onpointermove = moveStick;
-stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = event => {
-    if (event.pointerId === stickPointer)
-        centerStick();
-};
-const daylightSeconds = 10, nightSeconds = 8;
-let dark = false, ripples = [];
-function phaseTime() { return elapsed % (daylightSeconds + nightSeconds); }
-function syncLights() {
-    const time = phaseTime();
-    const nextDark = time >= daylightSeconds;
-    if (dark !== nextDark) {
-        dark = nextDark;
-        ripples = [];
-    }
-    const remaining = Math.ceil((dark ? daylightSeconds + nightSeconds : daylightSeconds) - time);
-    const label = dark ? 'Blackout · ' + remaining + 's' : 'Lights out in ' + remaining + 's';
-    if (by('end').textContent !== label)
-        by('end').textContent = label;
-    canvas.parentElement.classList.toggle('night', dark);
-}
-function drawRipples() {
-    c.save();
-    for (const r of ripples) {
-        const age = elapsed - r.start;
-        c.strokeStyle = 'rgba(150,230,232,' + (1 - age) * 0.75 + ')';
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.ellipse(r.x, r.y, 4 + age * 13, 2 + age * 7, 0, 0, Math.PI * 2);
-        c.stroke();
-    }
-    c.restore();
-}
-const startingSpots = [[44, 50], [175, 72], [290, 62], [65, 306], [203, 335], [310, 266], [28, 172], [332, 159]];
-const entrySpots = [[24, 24], [174, 24], [324, 24], [336, 174], [336, 354], [186, 366], [36, 366], [24, 204]];
-let entrants, nextEntry;
-function swimmer(x, y, index) {
-    const arrival = Math.max(0, index - startingSpots.length + 1);
-    const speed = 63 + 4 * arrival;
-    return { x, y, tx: x, ty: y, wait: (index % 4) * .08, color: colors[index % colors.length], speed };
-}
-function replenish() {
-    if (entrants >= catchGoal + 1 || runners.length >= startingSpots.length || elapsed < nextEntry)
-        return;
-    const head = chain[0];
-    const distant = entrySpots.filter(([x, y]) => Math.hypot(x - head.x, y - head.y) >= 145);
-    const open = distant.filter(([x, y]) => runners.every(r => Math.hypot(x - r.x, y - r.y) > 36));
-    const options = open.length ? open : distant;
-    const [x, y] = options[Math.floor(Math.random() * options.length)];
-    runners.push(swimmer(x, y, entrants++));
-    if (dark)
-        ripples.push({ x, y, start: elapsed });
-    nextEntry = elapsed + 1.5;
-}
-function reset() {
-    dark = false;
-    ripples = [];
-    chain = Array.from({ length: 4 }, (_, i) => ({ x: 178 - i * 13, y: 190 }));
-    count = 0;
-    target = null;
-    keys.clear();
-    elapsed = 0;
-    flash = 0;
-    burst = null;
-    runners = startingSpots.map(([x, y], i) => swimmer(x, y, i));
-    entrants = runners.length;
-    nextEntry = 0;
-    update();
-    syncLights();
-}
-function update() { by('score').textContent = 'Caught ' + count + ' / ' + catchGoal; }
-function state(next) {
-    mode = next;
-    syncLights();
-    centerStick();
-    target = null;
-    keys.clear();
-    by('cover').hidden = next === 'play';
-    by('pause').disabled = next !== 'play';
-    by('catchBtn').disabled = next !== 'play';
-    if (next === 'paused' || next === 'won') {
-        by('title').textContent = next === 'won' ? 'You caught all 20!' : 'Paused';
-        by('info').textContent = next === 'won' ? 'One swimmer got away! You caught the other 20 in ' + Math.ceil(elapsed) + ' seconds.' : 'Ready to get back in the pond?';
-        by('start').textContent = next === 'won' ? 'Play again' : 'Resume';
-    }
-}
-function start() {
-    if (mode !== 'paused') {
-        reset();
-    }
-    state('play');
-}
-function grab() {
-    if (mode !== 'play' || flash > 0)
-        return;
-    const tip = chain[0];
-    let nearest = null, range = 35;
-    for (const r of runners) {
-        const d = Math.hypot(r.x - tip.x, r.y - tip.y);
-        if (d <= range) {
-            nearest = r;
-            range = d;
-        }
-    }
-    flash = .28;
-    burst = { x: tip.x, y: tip.y, hit: !!nearest };
-    if (!nearest) {
-        return;
-    }
-    if (runners.length === startingSpots.length)
-        nextEntry = elapsed + 1.5;
-    runners = runners.filter(r => r !== nearest);
-    count++;
-    chain.push({ ...chain[chain.length - 1] });
-    update();
-    if (count === catchGoal)
-        state('won');
-}
-const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
-function tick(dt) {
-    elapsed += dt;
-    syncLights();
-    flash = Math.max(0, flash - dt);
-    const tip = chain[0];
-    let dx = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')), dy = Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp'));
-    let maxStep = 126 * dt;
-    if (stickPointer !== null) {
-        dx = stickX;
-        dy = stickY;
-        maxStep *= Math.hypot(dx, dy);
-    }
-    else if (!dx && !dy && target) {
-        dx = target.x - tip.x;
-        dy = target.y - tip.y;
-        maxStep = Math.min(maxStep, Math.hypot(dx, dy));
-    }
-    const len = Math.hypot(dx, dy);
-    if (len) {
-        const step = maxStep;
-        tip.x = clamp(tip.x + dx / len * step, 16, W - 16);
-        tip.y = clamp(tip.y + dy / len * step, 16, H - 16);
-    }
-    for (let i = 1; i < chain.length; i++) {
-        const p = chain[i - 1], q = chain[i], d = Math.hypot(p.x - q.x, p.y - q.y);
-        if (d > 13) {
-            q.x = p.x + (q.x - p.x) * 13 / d;
-            q.y = p.y + (q.y - p.y) * 13 / d;
-        }
-    }
-    for (const r of runners) {
-        const x = r.tx - r.x, y = r.ty - r.y, d = Math.hypot(x, y);
-        if (d > 0.01) {
-            const step = Math.min(d, dt * r.speed);
-            r.x += x / d * step;
-            r.y += y / d * step;
-        }
-        else if ((r.wait -= dt) <= 0) {
-            const choices = [[30, 0], [-30, 0], [0, 30], [0, -30]].map(([a, b]) => ({ x: r.x + a, y: r.y + b })).filter(p => p.x > 15 && p.x < W - 15 && p.y > 15 && p.y < H - 15);
-            const rating = p => Math.min(130, Math.hypot(p.x - tip.x, p.y - tip.y)) + Math.random() * 42;
-            const dest = choices.map(p => ({ ...p, v: rating(p) })).sort((a, b) => b.v - a.v)[0];
-            if (dest) {
-                if (dark)
-                    ripples.push({ x: r.x, y: r.y, start: elapsed });
-                r.tx = dest.x;
-                r.ty = dest.y;
-            }
-            r.wait = .15;
-        }
-    }
-    replenish();
-    if (dark)
-        ripples = ripples.filter(r => elapsed - r.start < 1);
+
+const swimmerColors = [
+  '#d7e77a', '#e7c85e', '#a9d58a',
+  '#e5a96a', '#c5d58b', '#e7df8c'
+];
+
+const startSpots = [
+  [42,48], [174,62], [302,52], [63,270],
+  [205,285], [310,232], [28,158], [330,145]
+];
+
+const entrySpots = [
+  [22,22], [180,20], [338,24], [340,160],
+  [338,300], [180,310], [22,305], [18,160]
+];
+
+let mode = 'ready';
+let chain = [];
+let swimmers = [];
+let caught = 0;
+let score = 0;
+let elapsed = 0;
+let last = 0;
+let target = null;
+let stickPointer = null;
+let stickX = 0;
+let stickY = 0;
+let keys = new Set();
+let dark = false;
+let ripples = [];
+let particles = [];
+let flash = 0;
+let entrants = 0;
+let nextEntry = 0;
+
+let soundOn = true;
+let audioContext = null;
+
+const stick = $('stick');
+const knob = $('knob');
+const music = $('backgroundMusic');
+
+
+/* AUDIO SYSTEM */
+
+function tone(freq = 440, duration = .08, type = 'square', volume = .035) {
+  if (!soundOn) return;
+
+  try {
+    audioContext ||= new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.type = type;
+
+    osc.frequency.setValueAtTime(
+      freq,
+      audioContext.currentTime
+    );
+
+    gain.gain.setValueAtTime(
+      volume,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioContext.currentTime + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+    osc.stop(audioContext.currentTime + duration);
+
+  } catch (e) {}
 }
 
-// Sprites are drawn on a 180 × 195 framebuffer and enlarged without smoothing.
-const pixelColors = {
-    o: '#173b36', g: '#529b50', l: '#a4d467', e: '#fff1bf',
-    b: '#203344', s: '#ffd28b', w: '#d3f5db'
-};
-const gatorSprite = [
-    '..ooo.......',
-    '.oeeoooooo..',
-    'ogebllllllo.',
-    'ogggggggglgo',
-    'ogggggggglgo',
-    'ogebllllllo.',
-    '.oeeoooooo..',
-    '..ooo.......'
-];
-const swimmerSprite = [
-    '..cccc..',
-    '.cccccc.',
-    'cccccccc',
-    '.ssssss.',
-    '.sbsbss.',
-    '..ssss..',
-    '.oowwoo.',
-    'oo....oo'
-];
-function sprite(rows, x, y, colors) {
-    const left = Math.round(x - rows[0].length / 2);
-    const top = Math.round(y - rows.length / 2);
-    rows.forEach((row, sy) => {
-        [...row].forEach((key, sx) => {
-            if (key === '.') return;
-            c.fillStyle = colors[key];
-            c.fillRect(left + sx, top + sy, 1, 1);
-        });
+function sfx(name) {
+
+  if (name === 'start') {
+    tone(440, .07);
+    setTimeout(() => tone(660, .1), 75);
+
+  } else if (name === 'catch') {
+    tone(660, .06);
+    setTimeout(() => tone(880, .08), 55);
+    setTimeout(() => tone(1100, .12), 110);
+
+  } else if (name === 'miss') {
+    tone(150, .13, 'triangle');
+
+  } else if (name === 'pause') {
+    tone(330, .08);
+
+  } else if (name === 'win') {
+    [523, 659, 784, 1047].forEach((n, i) => {
+      setTimeout(() => tone(n, .16), i * 115);
     });
+
+  } else if (name === 'night') {
+    tone(220, .35, 'sine', .025);
+
+  } else if (name === 'splash') {
+    tone(290, .07, 'triangle', .02);
+  }
 }
+
+
+/* HUD */
+
+function setToast(text) {
+  const el = $('toast');
+
+  el.textContent = text;
+  el.classList.remove('show');
+
+  void el.offsetWidth;
+
+  el.classList.add('show');
+}
+
+function syncHud() {
+  $('score').textContent = String(score).padStart(5, '0');
+
+  $('caught').textContent =
+    String(caught).padStart(2, '0') + ' / 20';
+
+  $('progressFill').style.width =
+    (caught / GOAL * 100) + '%';
+
+  $('screenLevel').textContent =
+    'LV ' + String(Math.floor(caught / 5) + 1).padStart(2, '0');
+}
+
+
+/* DAY / NIGHT SYSTEM */
+
+function syncLights() {
+  const cycle = 20;
+  const t = elapsed % cycle;
+  const next = t >= 12;
+
+  if (next !== dark) {
+    dark = next;
+    ripples = [];
+
+    sfx('night');
+
+    setToast(dark ? 'NIGHT FALLS' : 'SUNRISE!');
+
+    $('screen').classList.toggle('night', dark);
+
+    $('timerLabel').textContent =
+      dark ? 'BLACKOUT' : 'DAYLIGHT';
+  }
+
+  const left = Math.ceil(
+    dark ? cycle - t : 12 - t
+  );
+
+  $('end').textContent =
+    (dark ? 'NIGHT · ' : 'DAY · ') + left + 's';
+}
+
+
+/* SWIMMERS */
+
+function makeSwimmer(x, y, i) {
+  return {
+    x,
+    y,
+    tx: x,
+    ty: y,
+    wait: (i % 4) * .12,
+    color: swimmerColors[i % swimmerColors.length],
+    speed: 45 + Math.max(0, i - 7) * 3.5,
+    phase: Math.random() * 6.28
+  };
+}
+
+
+/* RESET GAME */
+
+function reset() {
+  chain = Array.from({ length: 4 }, (_, i) => ({
+    x: 178 - i * 12,
+    y: 164
+  }));
+
+  caught = 0;
+  score = 0;
+  elapsed = 0;
+  dark = false;
+
+  ripples = [];
+  particles = [];
+  flash = 0;
+  target = null;
+
+  keys.clear();
+
+  swimmers = startSpots.map(([x, y], i) =>
+    makeSwimmer(x, y, i)
+  );
+
+  entrants = swimmers.length;
+  nextEntry = 0;
+
+  $('screen').classList.remove('night');
+  $('timerLabel').textContent = 'DAYLIGHT';
+
+  syncHud();
+  syncLights();
+  centerStick();
+}
+
+
+/* CONTROLLER */
+
+function centerStick() {
+  stickPointer = null;
+  stickX = 0;
+  stickY = 0;
+
+  knob.style.transform = 'translate(-50%,-50%)';
+}
+
+
+/* GAME STATES */
+
+function setMode(next) {
+  mode = next;
+
+  const cover = $('cover');
+
+  cover.hidden = next === 'play';
+
+  $('pause').disabled = next !== 'play';
+  $('catchBtn').disabled = next !== 'play';
+
+  $('powerLed').classList.toggle(
+    'active',
+    next === 'play'
+  );
+
+  centerStick();
+
+  target = null;
+  keys.clear();
+
+  if (next === 'paused') {
+    $('title').innerHTML = 'GAME<br>PAUSED';
+
+    $('info').textContent =
+      'Take a breath. The swamp will wait for you.';
+
+    $('start').textContent = 'RESUME';
+  }
+
+  if (next === 'won') {
+    $('title').innerHTML = 'YOU DID<br>IT!';
+
+    $('info').textContent =
+      'All 20 swimmers caught in ' +
+      Math.ceil(elapsed) +
+      ' seconds. King of the swamp!';
+
+    $('start').textContent = 'PLAY AGAIN';
+
+    setToast('SWAMP CHAMPION!');
+    sfx('win');
+  }
+
+  if (next === 'ready') {
+    $('title').innerHTML = 'GATOR<br>CHASE';
+
+    $('info').textContent =
+      'A little swamp. Twenty slippery swimmers. One hungry gator.';
+
+    $('start').textContent = 'START GAME';
+  }
+}
+
+function startGame() {
+  if (mode !== 'paused') {
+    reset();
+  }
+
+  setMode('play');
+
+  sfx('start');
+
+  if (soundOn && music.paused) {
+    music.play().catch(() => {});
+  }
+}
+
+function pauseGame() {
+  if (mode === 'play') {
+    setMode('paused');
+    sfx('pause');
+
+  } else if (mode === 'paused') {
+    setMode('play');
+    sfx('start');
+  }
+}
+
+
+/* PARTICLE EFFECTS */
+
+function addBurst(x, y, success) {
+
+  for (
+    let i = 0;
+    i < (success ? 18 : 7);
+    i++
+  ) {
+    const a = Math.random() * Math.PI * 2;
+
+    const v = success
+      ? 35 + Math.random() * 95
+      : 18 + Math.random() * 35;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      life: .45 + Math.random() * .45,
+      max: .9,
+      size: success ? 2 + Math.random() * 3 : 2,
+      color: success ? '#e6ef9a' : '#d2e18a'
+    });
+  }
+}
+
+
+/* CATCH MECHANIC */
+
+function catchTarget() {
+  if (mode !== 'play' || flash > 0) return;
+
+  const tip = chain[0];
+
+  let nearest = null;
+  let range = 34;
+
+  for (const s of swimmers) {
+    const d = Math.hypot(
+      s.x - tip.x,
+      s.y - tip.y
+    );
+
+    if (d < range) {
+      nearest = s;
+      range = d;
+    }
+  }
+
+  flash = .25;
+
+  addBurst(tip.x, tip.y, !!nearest);
+
+  if (!nearest) {
+    sfx('miss');
+    setToast('TOO FAR!');
+    return;
+  }
+
+  swimmers = swimmers.filter(s => s !== nearest);
+
+  caught++;
+  score += 100;
+
+  chain.push({
+    ...chain[chain.length - 1]
+  });
+
+  syncHud();
+
+  sfx('catch');
+  setToast('+100');
+
+  if (swimmers.length === startSpots.length - 1) {
+    nextEntry = elapsed + 1.2;
+  }
+
+  if (caught >= GOAL) {
+    setMode('won');
+  }
+}
+
+
+/* SPAWN NEW SWIMMERS */
+
+function replenish() {
+  if (
+    entrants >= GOAL + 1 ||
+    swimmers.length >= 8 ||
+    elapsed < nextEntry
+  ) {
+    return;
+  }
+
+  const head = chain[0];
+
+  let spots = entrySpots.filter(([x, y]) =>
+    Math.hypot(x - head.x, y - head.y) > 125 &&
+    swimmers.every(s =>
+      Math.hypot(x - s.x, y - s.y) > 34
+    )
+  );
+
+  if (!spots.length) {
+    spots = entrySpots.filter(([x, y]) =>
+      Math.hypot(x - head.x, y - head.y) > 90
+    );
+  }
+
+  if (!spots.length) return;
+
+  const [x, y] =
+    spots[Math.floor(Math.random() * spots.length)];
+
+  swimmers.push(
+    makeSwimmer(x, y, entrants++)
+  );
+
+  if (dark) {
+    ripples.push({
+      x,
+      y,
+      age: 0
+    });
+  }
+
+  nextEntry = elapsed + 1.4;
+
+  sfx('splash');
+}
+
+
+/* GAME UPDATE */
+
+function tick(dt) {
+  if (mode !== 'play') return;
+
+  elapsed += dt;
+
+  syncLights();
+
+  flash = Math.max(0, flash - dt);
+
+  const tip = chain[0];
+
+  let dx =
+    Number(keys.has('ArrowRight') || keys.has('d')) -
+    Number(keys.has('ArrowLeft') || keys.has('a'));
+
+  let dy =
+    Number(keys.has('ArrowDown') || keys.has('s')) -
+    Number(keys.has('ArrowUp') || keys.has('w'));
+
+  let speed = 112;
+
+  if (stickPointer !== null) {
+    dx = stickX;
+    dy = stickY;
+
+    speed *= Math.hypot(dx, dy);
+
+  } else if (!dx && !dy && target) {
+    dx = target.x - tip.x;
+    dy = target.y - tip.y;
+
+    speed = Math.min(
+      speed,
+      Math.hypot(dx, dy) / Math.max(dt, .001)
+    );
+  }
+
+  const len = Math.hypot(dx, dy);
+
+  if (len > .02) {
+    tip.x = Math.max(
+      15,
+      Math.min(W - 15, tip.x + dx / len * speed * dt)
+    );
+
+    tip.y = Math.max(
+      15,
+      Math.min(H - 15, tip.y + dy / len * speed * dt)
+    );
+  }
+
+  /* GATOR BODY FOLLOW */
+
+  for (let i = 1; i < chain.length; i++) {
+    const p = chain[i - 1];
+    const q = chain[i];
+
+    const d = Math.hypot(
+      p.x - q.x,
+      p.y - q.y
+    );
+
+    if (d > 12) {
+      q.x = p.x + (q.x - p.x) * 12 / d;
+      q.y = p.y + (q.y - p.y) * 12 / d;
+    }
+  }
+
+  /* SWIMMER MOVEMENT */
+
+  for (const s of swimmers) {
+    s.phase += dt * 3;
+
+    const x = s.tx - s.x;
+    const y = s.ty - s.y;
+    const d = Math.hypot(x, y);
+
+    if (d > .5) {
+      const step = Math.min(d, dt * s.speed);
+
+      s.x += x / d * step;
+      s.y += y / d * step;
+
+    } else if ((s.wait -= dt) <= 0) {
+
+      const choices = [
+        [28, 0],
+        [-28, 0],
+        [0, 28],
+        [0, -28]
+      ]
+        .map(([a, b]) => ({
+          x: s.x + a,
+          y: s.y + b
+        }))
+        .filter(p =>
+          p.x > 15 &&
+          p.x < W - 15 &&
+          p.y > 15 &&
+          p.y < H - 15
+        );
+
+      choices.sort((a, b) =>
+        Math.hypot(b.x - tip.x, b.y - tip.y) -
+        Math.hypot(a.x - tip.x, a.y - tip.y)
+      );
+
+      const p = choices[
+        Math.floor(
+          Math.random() * Math.min(choices.length, 3)
+        )
+      ];
+
+      if (p) {
+        if (dark) {
+          ripples.push({
+            x: s.x,
+            y: s.y,
+            age: 0
+          });
+        }
+
+        s.tx = p.x;
+        s.ty = p.y;
+      }
+
+      s.wait = .12 + Math.random() * .16;
+    }
+  }
+
+  replenish();
+
+  /* RIPPLE ANIMATION */
+
+  ripples.forEach(r => r.age += dt);
+
+  ripples = ripples.filter(r => r.age < 1.2);
+
+  /* PARTICLE ANIMATION */
+
+  particles.forEach(p => {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 28 * dt;
+    p.life -= dt;
+  });
+
+  particles = particles.filter(p => p.life > 0);
+}
+
+
+/* PIXEL SPRITES */
+
+function pixelSprite(rows, x, y, scale, colors) {
+  const left = Math.round(
+    x - rows[0].length * scale / 2
+  );
+
+  const top = Math.round(
+    y - rows.length * scale / 2
+  );
+
+  rows.forEach((row, yy) => {
+    [...row].forEach((ch, xx) => {
+      if (ch === '.') return;
+
+      ctx.fillStyle = colors[ch] || palette.deep;
+
+      ctx.fillRect(
+        left + xx * scale,
+        top + yy * scale,
+        scale,
+        scale
+      );
+    });
+  });
+}
+
+const gator = [
+  '..ooo.......',
+  '.oeeoooooo..',
+  'ogebllllllo.',
+  'ogggggggglgo',
+  'ogggggggglgo',
+  'ogebllllllo.',
+  '.oeeoooooo..',
+  '..ooo.......'
+];
+
+const swimmer = [
+  '..cccc..',
+  '.cccccc.',
+  'cccccccc',
+  '.ssssss.',
+  '.sbsbss.',
+  '..ssss..',
+  '.oowwoo.',
+  'oo....oo'
+];
+
+
+/* WATER ENVIRONMENT */
+
+function drawWater() {
+  ctx.fillStyle = dark ? '#263f39' : '#91b33e';
+
+  ctx.fillRect(0, 0, W, H);
+
+  /* Moving water */
+
+  for (let y = 10; y < H; y += 22) {
+    for (let x = 8; x < W; x += 29) {
+      const drift =
+        Math.sin(elapsed * .8 + y * .04 + x) * 3;
+
+      ctx.fillStyle = dark
+        ? '#39584a'
+        : '#b5d35c';
+
+      ctx.fillRect(x + drift, y, 7, 2);
+      ctx.fillRect(x + drift + 8, y - 2, 4, 2);
+    }
+  }
+
+  /* Pixel reeds */
+
+  for (const [x, y] of [
+    [18,34],
+    [326,48],
+    [28,286],
+    [328,278],
+    [80,20],
+    [274,306]
+  ]) {
+    ctx.fillStyle = dark ? '#607c4e' : '#527c35';
+
+    ctx.fillRect(x, y, 5, 3);
+    ctx.fillRect(x + 3, y - 3, 5, 3);
+    ctx.fillRect(x + 6, y, 4, 3);
+  }
+
+  ctx.strokeStyle = dark
+    ? '#607b62'
+    : '#d6e77a';
+
+  ctx.lineWidth = 2;
+
+  ctx.strokeRect(3, 3, W - 6, H - 6);
+}
+
+
+/* RENDER GAME */
+
 function draw() {
-    if (canvas.width !== W / 2 || canvas.height !== H / 2) {
-        canvas.width = W / 2;
-        canvas.height = H / 2;
-    }
-    c.imageSmoothingEnabled = false;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = dark ? '#142735' : '#7fb9a0';
-    c.fillRect(0, 0, W / 2, H / 2);
-    // Small offset wave tiles evoke handheld-era water.
-    for (let y = 6; y < H / 2; y += 15) {
-        for (let x = 4; x < W / 2; x += 22) {
-            const offset = (Math.floor(y / 15) % 2) * 7;
-            c.fillStyle = dark ? '#1d3945' : '#97c9a9';
-            c.fillRect(x + offset, y, 5, 1);
-            c.fillRect(x + offset + 5, y - 1, 3, 1);
-        }
-    }
-    c.fillStyle = dark ? '#29464b' : '#376953';
-    c.fillRect(0, 0, 3, H / 2);
-    c.fillRect(W / 2 - 3, 0, 3, H / 2);
-    c.fillRect(0, 0, W / 2, 3);
-    c.fillRect(0, H / 2 - 3, W / 2, 3);
-    for (const [x, y] of [[9, 13], [160, 174], [12, 124], [139, 12]]) {
-        sprite(['..gg..', '.gllgg', 'gllllg', '.gg.gg'], x, y, pixelColors);
-    }
+  if (
+    canvas.width !== W ||
+    canvas.height !== H
+  ) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+
+  ctx.imageSmoothingEnabled = false;
+
+  drawWater();
+
+  /* Fireflies and ambient particles */
+
+  for (let i = 0; i < 12; i++) {
+    const x = (
+      i * 71 +
+      Math.sin(elapsed * .55 + i * 2) * 17 +
+      W
+    ) % W;
+
+    const y = (
+      i * 43 +
+      Math.cos(elapsed * .4 + i) * 13 +
+      H
+    ) % H;
+
     if (dark) {
-        c.save();
-        c.scale(.5, .5);
-        drawRipples();
-        c.restore();
+      ctx.fillStyle =
+        `rgba(218,238,132,${
+          .25 + .45 * (
+            .5 + .5 * Math.sin(elapsed * 3 + i)
+          )
+        })`;
+
+      ctx.fillRect(x, y, 2, 2);
+
+    } else if (i % 3 === 0) {
+      ctx.fillStyle = '#d9e88988';
+      ctx.fillRect(x, y, 2, 1);
     }
-    for (const r of runners) {
-        if (dark && Math.hypot(r.x - chain[0].x, r.y - chain[0].y) > 24) continue;
-        sprite(swimmerSprite, r.x / 2, r.y / 2, {...pixelColors, c: r.color});
+  }
+
+  /* Water ripples */
+
+  for (const r of ripples) {
+    const radius = 5 + r.age * 24;
+
+    const alpha = Math.max(
+      0,
+      1 - r.age / 1.2
+    );
+
+    ctx.strokeStyle = dark
+      ? `rgba(203,229,144,${alpha * .8})`
+      : `rgba(220,240,150,${alpha * .65})`;
+
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      r.x,
+      r.y,
+      radius,
+      radius * .48,
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.stroke();
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      r.x,
+      r.y,
+      radius * .55,
+      radius * .27,
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.stroke();
+  }
+
+  /* Swimmers */
+
+  for (const s of swimmers) {
+    if (
+      dark &&
+      Math.hypot(
+        s.x - chain[0].x,
+        s.y - chain[0].y
+      ) > 30
+    ) {
+      continue;
     }
-    const tip = chain[0];
-    // A dotted circular catch boundary keeps the original 35-unit range.
-    c.fillStyle = '#ffe49a';
-    for (let i = 0; i < 24; i++) {
-        const angle = i * Math.PI / 12;
-        c.fillRect(Math.round((tip.x + Math.cos(angle) * 35) / 2),
-            Math.round((tip.y + Math.sin(angle) * 35) / 2), 1, 1);
-    }
-    for (let i = chain.length - 1; i >= 0; i--) {
-        const p = chain[i], q = chain[i + 1] || chain[i - 1];
-        c.save();
-        c.translate(Math.round(p.x / 2), Math.round(p.y / 2));
-        // Four crisp orientations avoid blurred diagonal sprite edges.
-        c.rotate(Math.round(Math.atan2(p.y - q.y, p.x - q.x) / (Math.PI / 2)) * Math.PI / 2);
-        const body = i === chain.length - 1
-            ? ['..oo..', '.oggo.', 'ogllgo', '.oggo.', '..oo..']
-            : ['.oooo.', 'ogllgo', 'oggggo', 'ogllgo', '.oooo.'];
-        sprite(i === 0 ? gatorSprite : body, 0, 0, pixelColors);
-        c.restore();
-    }
-    if (flash > 0 && burst) {
-        c.fillStyle = burst.hit ? '#fff1bf' : '#edb080';
-        const size = Math.round(4 + (1 - flash / .28) * 15);
-        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-            c.fillRect(Math.round(burst.x / 2 + dx * size), Math.round(burst.y / 2 + dy * size), 2, 2);
-        }
-    }
+
+    const bob = Math.sin(s.phase) * 1.5;
+
+    pixelSprite(
+      swimmer,
+      s.x,
+      s.y + bob,
+      3,
+      {
+        c: s.color,
+        s: '#e7d69a',
+        b: '#203a2a',
+        o: palette.deep,
+        w: '#dbe99b'
+      }
+    );
+  }
+
+  /* Catch range */
+
+  const tip = chain[0];
+
+  ctx.strokeStyle = dark
+    ? '#dbe99b'
+    : '#e8ed9b';
+
+  ctx.setLineDash([2, 4]);
+  ctx.lineWidth = 1.5;
+
+  ctx.beginPath();
+  ctx.arc(tip.x, tip.y, 34, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+
+  /* Gator body */
+
+  for (
+    let i = chain.length - 1;
+    i >= 0;
+    i--
+  ) {
+    const p = chain[i];
+
+    const q =
+      chain[i + 1] ||
+      chain[i - 1] ||
+      { x: p.x - 1, y: p.y };
+
+    ctx.save();
+
+    ctx.translate(
+      Math.round(p.x),
+      Math.round(p.y)
+    );
+
+    ctx.rotate(
+      Math.round(
+        Math.atan2(
+          p.y - q.y,
+          p.x - q.x
+        ) / (Math.PI / 2)
+      ) * Math.PI / 2
+    );
+
+    const body = i === chain.length - 1
+      ? [
+          '..oo..',
+          '.oggo.',
+          'ogllgo',
+          '.oggo.',
+          '..oo..'
+        ]
+      : [
+          '.oooo.',
+          'ogllgo',
+          'oggggo',
+          'ogllgo',
+          '.oooo.'
+        ];
+
+    pixelSprite(
+      i === 0 ? gator : body,
+      0,
+      0,
+      3,
+      {
+        o: palette.outline,
+        g: palette.mid,
+        l: palette.light,
+        e: palette.cream,
+        b: palette.deep
+      }
+    );
+
+    ctx.restore();
+  }
+
+  /* Catch particles */
+
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(
+      0,
+      p.life / p.max
+    );
+
+    ctx.fillStyle = p.color;
+
+    ctx.fillRect(
+      p.x,
+      p.y,
+      p.size,
+      p.size
+    );
+  }
+
+  ctx.globalAlpha = 1;
+
+  /* Screen flash */
+
+  if (flash > 0) {
+    ctx.fillStyle = '#f0f5b4';
+    ctx.globalAlpha = flash * 1.5;
+
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalAlpha = 1;
+  }
 }
-function frame(t) { if (mode === 'play')
-    tick(Math.min(.05, (t - last) / 1000)); last = t; draw(); requestAnimationFrame(frame); }
-function aim(e) { const b = canvas.getBoundingClientRect(); target = { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height }; }
-canvas.onpointerdown = e => { if (mode === 'play') {
+
+
+/* ANIMATION LOOP */
+
+function frame(t) {
+  const dt = Math.min(
+    .04,
+    (t - last) / 1000 || 0
+  );
+
+  last = t;
+
+  tick(dt);
+  draw();
+
+  requestAnimationFrame(frame);
+}
+
+
+/* POINTER MOVEMENT */
+
+function aim(e) {
+  const b = canvas.getBoundingClientRect();
+
+  target = {
+    x: (e.clientX - b.left) * W / b.width,
+    y: (e.clientY - b.top) * H / b.height
+  };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (mode === 'play') {
     canvas.setPointerCapture(e.pointerId);
     aim(e);
-} };
-canvas.onpointermove = e => { if (canvas.hasPointerCapture(e.pointerId))
-    aim(e); };
-canvas.onlostpointercapture = () => target = null;
-by('start').onclick = start;
-by('pause').onclick = () => state('paused');
-by('catchBtn').onpointerdown = e => { if (e.button === 0)
-    grab(); };
-by('catchBtn').onclick = e => { if (e.detail === 0)
-    grab(); };
-onkeydown = e => { if (mode !== 'play')
-    return; if (e.key.startsWith('Arrow')) {
-    keys.add(e.key);
-    e.preventDefault();
-} if (e.code === 'Space') {
-    e.preventDefault();
-    if (!e.repeat)
-        grab();
-} };
-onkeyup = e => keys.delete(e.key);
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play')
-    state('paused'); });
-reset();
-requestAnimationFrame(frame);
+  }
+});
 
-// Try on page load, then retry on interaction if autoplay was blocked.
-const backgroundMusic = by('backgroundMusic');
-function playBackgroundMusic() {
-    if (!backgroundMusic.paused) return;
-    backgroundMusic.play().then(() => {
-        document.removeEventListener('pointerdown', playBackgroundMusic);
-        document.removeEventListener('keydown', playBackgroundMusic);
-    }).catch(error => {
-        if (error.name !== 'NotAllowedError') {
-            console.warn('Background music could not start.', error);
-        }
-    });
+canvas.addEventListener('pointermove', e => {
+  if (canvas.hasPointerCapture(e.pointerId)) {
+    aim(e);
+  }
+});
+
+canvas.addEventListener('pointerup', () => {
+  target = null;
+});
+
+canvas.addEventListener('pointercancel', () => {
+  target = null;
+});
+
+
+/* D-PAD MOVEMENT */
+
+stick.addEventListener('pointerdown', e => {
+  if (
+    mode !== 'play' ||
+    stickPointer !== null
+  ) {
+    return;
+  }
+
+  target = null;
+  stickPointer = e.pointerId;
+
+  stick.setPointerCapture(e.pointerId);
+
+  moveStick(e);
+});
+
+function moveStick(e) {
+  if (e.pointerId !== stickPointer) return;
+
+  const b = stick.getBoundingClientRect();
+  const radius = b.width * .37;
+
+  let x = (
+    e.clientX - b.left - b.width / 2
+  ) / radius;
+
+  let y = (
+    e.clientY - b.top - b.height / 2
+  ) / radius;
+
+  const n = Math.max(1, Math.hypot(x, y));
+
+  stickX = x / n;
+  stickY = y / n;
+
+  knob.style.transform =
+    `translate(calc(-50% + ${stickX * radius}px), calc(-50% + ${stickY * radius}px))`;
 }
-document.addEventListener('pointerdown', playBackgroundMusic);
-document.addEventListener('keydown', playBackgroundMusic);
-playBackgroundMusic();
+
+stick.addEventListener('pointermove', moveStick);
+
+[
+  'pointerup',
+  'pointercancel',
+  'lostpointercapture'
+].forEach(ev => {
+  stick.addEventListener(ev, e => {
+    if (e.pointerId === stickPointer) {
+      centerStick();
+    }
+  });
+});
+
+
+/* BUTTONS */
+
+$('start').addEventListener('click', startGame);
+
+$('startBtn').addEventListener('click', () => {
+  if (
+    mode === 'ready' ||
+    mode === 'won' ||
+    mode === 'paused'
+  ) {
+    startGame();
+  } else {
+    setToast('GAME IN PROGRESS');
+  }
+});
+
+$('pause').addEventListener('click', pauseGame);
+$('pauseB').addEventListener('click', pauseGame);
+
+$('catchBtn').addEventListener('pointerdown', e => {
+  if (e.button === 0) {
+    catchTarget();
+  }
+});
+
+$('catchBtn').addEventListener('click', e => {
+  if (e.detail === 0) {
+    catchTarget();
+  }
+});
+
+$('selectBtn').addEventListener('click', () => {
+  setToast('SCORE ' + String(score).padStart(5, '0'));
+  tone(520, .07);
+});
+
+
+/* SOUND TOGGLE */
+
+function toggleSound() {
+  soundOn = !soundOn;
+
+  $('soundToggle').classList.toggle(
+    'muted',
+    !soundOn
+  );
+
+  $('soundToggle').textContent =
+    soundOn ? '♫' : '♪';
+
+  if (!soundOn) {
+    music.pause();
+
+  } else if (mode === 'play') {
+    music.play().catch(() => {});
+    tone(660, .08);
+  }
+
+  setToast(soundOn ? 'SOUND ON' : 'SOUND OFF');
+}
+
+$('soundToggle').addEventListener(
+  'click',
+  toggleSound
+);
+
+
+/* KEYBOARD SUPPORT */
+
+window.addEventListener('keydown', e => {
+
+  if ([
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    ' '
+  ].includes(e.key)) {
+    e.preventDefault();
+  }
+
+  if (
+    e.key === 'Enter' &&
+    (
+      mode === 'ready' ||
+      mode === 'paused' ||
+      mode === 'won'
+    )
+  ) {
+    startGame();
+    return;
+  }
+
+  if (
+    e.key === 'Escape' ||
+    e.key.toLowerCase() === 'p'
+  ) {
+    pauseGame();
+    return;
+  }
+
+  if (e.key === ' ') {
+    if (!e.repeat) {
+      catchTarget();
+    }
+    return;
+  }
+
+  keys.add(e.key);
+});
+
+window.addEventListener('keyup', e => {
+  keys.delete(e.key);
+});
+
+
+/* AUTO PAUSE WHEN TAB IS HIDDEN */
+
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (
+      document.hidden &&
+      mode === 'play'
+    ) {
+      pauseGame();
+    }
+  }
+);
+
+
+/* INITIALIZE */
+
+reset();
+setMode('ready');
+
+requestAnimationFrame(frame);

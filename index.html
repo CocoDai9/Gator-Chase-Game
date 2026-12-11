@@ -1,42 +1,113 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#173e39">
-  <title>Gator Chase</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./game.js" defer></script>
+  <meta name="theme-color" content="#d8d5c8">
+  <title>Gator Chase — Pocket Arcade</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
 </head>
 <body>
-<audio id="backgroundMusic" src="./Monkeys%20Spinning%20Monkeys.mp3" autoplay loop preload="auto"></audio>
-<main>
-  <header>
-    <div>
-      <h1>Gator Game</h1>
-    </div>
-    <button id="pause" disabled="disabled">Pause</button>
-  </header>
-  <div class="stats">
-    <span id="end"></span>
-    <span id="score"></span>
-  </div>
-  <div class="pond">
-    <canvas aria-label="Pond. Hold or drag to steer the gator."></canvas>
-    <div class="cover" id="cover">
-      <div class="card">
-        <h2 id="title">Catch 20 swimmers</h2>
-        <p id="info">Each new swimmer is faster than the last. Move the joystick to steer. When a swimmer enters the gold ring, tap Catch. When the lights go out, follow the ripples.</p>
-        <button id="start">Play</button>
+  <audio id="backgroundMusic" src="./Monkeys%20Spinning%20Monkeys.mp3" loop preload="auto"></audio>
+
+  <main class="device" aria-label="Gator Chase handheld game">
+    <div class="device-top">
+      <div class="power">
+        <span class="power-led" id="powerLed"></span>
+        <span>POWER</span>
       </div>
+      <button class="sound-button" id="soundToggle" aria-label="Toggle sound">♫</button>
     </div>
-  </div>
-  <footer>
-    <div id="stick" role="group" aria-label="Steering joystick. Drag in any direction.">
-      <div id="knob"></div>
+
+    <section class="screen-bezel">
+      <div class="screen" id="screen">
+        <div class="screen-topline">
+          <span>GATOR CHASE</span>
+          <span id="screenLevel">LV 01</span>
+        </div>
+
+        <div class="hud">
+          <div class="hud-cell">
+            <small>SCORE</small>
+            <strong id="score">00000</strong>
+          </div>
+          <div class="hud-cell hud-status">
+            <small>SWAMP</small>
+            <strong id="end">DAY · 10s</strong>
+          </div>
+          <div class="hud-cell hud-progress">
+            <small>CAUGHT</small>
+            <strong id="caught">00 / 20</strong>
+            <div class="progress-track">
+              <i id="progressFill"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="pond" id="pond">
+          <canvas aria-label="Pond. Hold or drag to steer the gator."></canvas>
+
+          <div class="cover" id="cover">
+            <div class="card">
+              <div class="card-kicker">POCKET ARCADE · 001</div>
+              <h1 id="title">GATOR<br>CHASE</h1>
+              <p id="info">A little swamp. Twenty slippery swimmers. One hungry gator.</p>
+              <div class="insert-hint">PRESS START</div>
+              <button id="start">START GAME</button>
+            </div>
+          </div>
+
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </div>
+
+        <div class="screen-footer">
+          <span>DOT MATRIX DISPLAY</span>
+          <span id="timerLabel">DAYLIGHT</span>
+        </div>
+
+        <button class="pause-screen" id="pause" disabled>Ⅱ</button>
+      </div>
+    </section>
+
+    <div class="model-label">
+      <strong>GATOR</strong>
+      <span>POCKET · 1990</span>
     </div>
-    <button id="catchBtn" disabled="disabled">Catch</button>
-  </footer>
-</main>
+
+    <section class="controls" aria-label="Game controls">
+      <div class="dpad-wrap">
+        <div id="stick" class="dpad" role="group" aria-label="Directional pad">
+          <span class="dpad-up"></span>
+          <span class="dpad-right"></span>
+          <span class="dpad-down"></span>
+          <span class="dpad-left"></span>
+          <div id="knob" class="dpad-center"></div>
+        </div>
+      </div>
+
+      <div class="action-wrap">
+        <button class="action-button button-b" id="pauseB" aria-label="Pause">B</button>
+        <button class="action-button button-a" id="catchBtn" disabled aria-label="Catch">A</button>
+        <div class="button-caption caption-b">PAUSE</div>
+        <div class="button-caption caption-a">CATCH</div>
+      </div>
+    </section>
+
+    <div class="utility-controls">
+      <button id="selectBtn">SELECT</button>
+      <button id="startBtn">START</button>
+    </div>
+
+    <div class="speaker" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i>
+    </div>
+
+    <footer class="device-footer">
+      © GATOR POCKET ARCADE <span>•</span> INSERT IMAGINATION
+    </footer>
+  </main>
 </body>
 </html>
