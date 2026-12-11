@@ -1292,11 +1292,7 @@ $('catchBtn').addEventListener('click', e => {
   }
 });
 
-$('selectBtn').addEventListener('click', () => {
-  setToast('SCORE ' + String(score).padStart(5, '0'));
-  tone(520, .07);
-  toggleThemeSelector();
-});
+$('selectBtn').addEventListener('click', toggleThemeSelector);
 
 /* SOUND TOGGLE */
 
