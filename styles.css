@@ -596,3 +596,229 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* =================================
+   COMPACT GAMEBOY — NO SCROLL
+================================= */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.device {
+  width: min(100%, 420px);
+  max-height: calc(100dvh - 16px);
+  padding: 12px 15px 10px;
+  margin: auto;
+  overflow: hidden;
+}
+
+/* Top section */
+.device-top {
+  height: 27px;
+  padding-bottom: 5px;
+}
+
+.sound-button {
+  width: 35px;
+  height: 27px;
+}
+
+/* Screen */
+.screen-bezel {
+  padding: 7px;
+  border-radius: 12px;
+}
+
+.screen {
+  min-height: 0;
+  padding: 8px 9px 6px;
+}
+
+/* HUD */
+.screen-topline {
+  padding-bottom: 5px;
+  font-size: 7px;
+}
+
+.hud {
+  padding: 6px 1px;
+  gap: 4px;
+}
+
+.hud-cell {
+  gap: 3px;
+}
+
+.hud-cell small {
+  font-size: 6px;
+}
+
+.hud-cell strong {
+  font-size: 8px;
+}
+
+/* Main playable area */
+.pond canvas {
+  width: 100%;
+  height: clamp(125px, 27dvh, 220px);
+}
+
+/* Screen footer */
+.screen-footer {
+  padding-top: 5px;
+  font-size: 5px;
+}
+
+/* Device branding */
+.model-label {
+  padding: 7px 3px 0;
+  gap: 8px;
+}
+
+.model-label strong {
+  font-size: 21px;
+}
+
+.model-label span {
+  font-size: 6px;
+}
+
+/* Controls */
+.controls {
+  padding: 7px 5px 3px;
+}
+
+.dpad {
+  width: clamp(90px, 25vw, 115px);
+  height: clamp(90px, 25vw, 115px);
+}
+
+.dpad-center {
+  width: 29px;
+  height: 29px;
+}
+
+.action-wrap {
+  height: 105px;
+  gap: 12px;
+}
+
+.action-button {
+  width: 52px;
+  height: 52px;
+  font-size: 16px;
+}
+
+.button-b {
+  margin-top: 20px;
+}
+
+.button-a {
+  margin-bottom: 20px;
+}
+
+/* Utility buttons */
+.utility-controls {
+  padding: 3px 0 7px;
+  gap: 28px;
+}
+
+.utility-controls button {
+  min-width: 76px;
+  padding: 7px 9px;
+}
+
+.speaker {
+  right: 22px;
+  bottom: 25px;
+  transform: scale(.75) rotate(-18deg);
+}
+
+.device-footer {
+  font-size: 4px;
+  padding-top: 2px;
+}
+
+/* Short screens */
+@media (max-height: 650px) {
+  .device {
+    padding-top: 7px;
+    padding-bottom: 6px;
+  }
+
+  .device-top {
+    height: 23px;
+  }
+
+  .pond canvas {
+    height: clamp(105px, 23dvh, 155px);
+  }
+
+  .controls {
+    padding-top: 4px;
+  }
+
+  .dpad {
+    width: 85px;
+    height: 85px;
+  }
+
+  .action-wrap {
+    height: 85px;
+  }
+
+  .action-button {
+    width: 43px;
+    height: 43px;
+  }
+
+  .utility-controls {
+    padding-bottom: 4px;
+  }
+
+  .model-label {
+    padding-top: 4px;
+  }
+}
+
+/* Very short landscape screens */
+@media (max-height: 480px) {
+  .device {
+    width: min(100%, 370px);
+  }
+
+  .pond canvas {
+    height: 100px;
+  }
+
+  .controls {
+    padding: 3px;
+  }
+
+  .dpad {
+    width: 72px;
+    height: 72px;
+  }
+
+  .action-wrap {
+    height: 72px;
+  }
+
+  .model-label strong {
+    font-size: 17px;
+  }
+}
