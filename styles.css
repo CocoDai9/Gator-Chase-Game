@@ -1580,3 +1580,64 @@ body {
     padding-right: 10px;
   }
 }
+
+/* =================================
+   DYNAMIC THEME COLORS
+================================= */
+
+:root {
+  --shell: #d8d5c8;
+  --shell-light: #eeecdf;
+  --shell-shadow: #aaa99d;
+
+  --screen: #a8c51c;
+  --screen-dark: #244b24;
+  --screen-mid: #547a32;
+  --screen-light: #d5e66a;
+  --screen-night: #344d43;
+
+  --water-day: #91b33e;
+  --water-night: #263f39;
+}
+
+/* Handheld shell */
+.device {
+  background: linear-gradient(
+    135deg,
+    var(--shell-light),
+    var(--shell) 45%,
+    var(--shell-shadow)
+  );
+
+  transition: background .35s ease;
+}
+
+/* Screen */
+.screen {
+  background: var(--screen);
+  color: var(--screen-dark);
+
+  transition:
+    background .35s ease,
+    color .35s ease;
+}
+
+/* Night mode */
+.screen.night {
+  background: var(--screen-night);
+}
+
+/* Theme selector notification */
+#toast {
+  transition: opacity .2s ease;
+}
+
+/* Joystick */
+#stick {
+  border-radius: 50%;
+  touch-action: none;
+}
+
+#knob {
+  border-radius: 50%;
+}

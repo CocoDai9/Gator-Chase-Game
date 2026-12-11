@@ -15,6 +15,207 @@ const palette = {
   cream: '#e4ef9b'
 };
 
+/* =================================
+   FIVE COLOR THEMES
+================================= */
+
+const themes = [
+  {
+    name: 'SWAMP',
+    page: '#244b35',
+    dot: '#6f9953',
+    shell: '#d8d5c8',
+    shellLight: '#eeecdf',
+    shellShadow: '#aaa99d',
+    screen: '#a8c51c',
+    screenDark: '#244b24',
+    screenMid: '#547a32',
+    screenLight: '#d5e66a',
+    screenNight: '#344d43',
+    waterDay: '#91b33e',
+    waterNight: '#263f39',
+    waterDetail: '#b5d35c',
+    waterReed: '#527c35',
+    waterEdge: '#d6e77a',
+    outline: '#244b24',
+    deep: '#315d2b',
+    mid: '#5d8b35',
+    light: '#b8d75a',
+    cream: '#e4ef9b'
+  },
+  {
+    name: 'OCEAN',
+    page: '#183e55',
+    dot: '#4d91a8',
+    shell: '#c8d8d9',
+    shellLight: '#e8f0ed',
+    shellShadow: '#91a9ad',
+    screen: '#8fc9c4',
+    screenDark: '#174d59',
+    screenMid: '#397e83',
+    screenLight: '#d2f0d8',
+    screenNight: '#183f50',
+    waterDay: '#438e9a',
+    waterNight: '#183f50',
+    waterDetail: '#82c5c5',
+    waterReed: '#397a70',
+    waterEdge: '#c2ece0',
+    outline: '#174d59',
+    deep: '#286879',
+    mid: '#4c9b9a',
+    light: '#a8d9bf',
+    cream: '#e0f1ce'
+  },
+  {
+    name: 'SUNSET',
+    page: '#633d36',
+    dot: '#d58a5c',
+    shell: '#e2cbb7',
+    shellLight: '#f5e5d2',
+    shellShadow: '#b99a84',
+    screen: '#e7a85e',
+    screenDark: '#633b2c',
+    screenMid: '#a75c3c',
+    screenLight: '#ffe0a0',
+    screenNight: '#563b45',
+    waterDay: '#c97848',
+    waterNight: '#563b45',
+    waterDetail: '#f0b66d',
+    waterReed: '#8c583e',
+    waterEdge: '#ffda91',
+    outline: '#633b2c',
+    deep: '#8b4b34',
+    mid: '#c47745',
+    light: '#f0b66d',
+    cream: '#ffe2a3'
+  },
+  {
+    name: 'LAVENDER',
+    page: '#40365e',
+    dot: '#9585c6',
+    shell: '#d4cde3',
+    shellLight: '#eee9f5',
+    shellShadow: '#aaa0c2',
+    screen: '#b9a8df',
+    screenDark: '#40345f',
+    screenMid: '#7563a3',
+    screenLight: '#eee2ff',
+    screenNight: '#302c4d',
+    waterDay: '#8174b5',
+    waterNight: '#302c4d',
+    waterDetail: '#b9a8df',
+    waterReed: '#62568e',
+    waterEdge: '#e5d5ff',
+    outline: '#40345f',
+    deep: '#594b83',
+    mid: '#8979ba',
+    light: '#c2b1e8',
+    cream: '#f0e5ff'
+  },
+  {
+    name: 'BERRY',
+    page: '#583746',
+    dot: '#c47d91',
+    shell: '#e0cbd0',
+    shellLight: '#f5e8e8',
+    shellShadow: '#b99ba4',
+    screen: '#e2a0a6',
+    screenDark: '#623746',
+    screenMid: '#a75b70',
+    screenLight: '#ffe0cf',
+    screenNight: '#4b3045',
+    waterDay: '#b96f7e',
+    waterNight: '#4b3045',
+    waterDetail: '#e6a3a5',
+    waterReed: '#8f5368',
+    waterEdge: '#ffd2c4',
+    outline: '#623746',
+    deep: '#81465b',
+    mid: '#bd7181',
+    light: '#e5a2a6',
+    cream: '#ffe0cf'
+  }
+];
+
+let themeIndex = 0;
+let themeSelecting = false;
+let themeDirectionLock = 0;
+let currentTheme = themes[0];
+
+function applyTheme(index, announce = false) {
+  themeIndex = (index + themes.length) % themes.length;
+  currentTheme = themes[themeIndex];
+
+  const root = document.documentElement;
+
+  const vars = {
+    '--shell': currentTheme.shell,
+    '--shell-light': currentTheme.shellLight,
+    '--shell-shadow': currentTheme.shellShadow,
+    '--screen': currentTheme.screen,
+    '--screen-dark': currentTheme.screenDark,
+    '--screen-mid': currentTheme.screenMid,
+    '--screen-light': currentTheme.screenLight,
+    '--screen-night': currentTheme.screenNight,
+    '--water-day': currentTheme.waterDay,
+    '--water-night': currentTheme.waterNight
+  };
+
+  Object.entries(vars).forEach(([name, value]) => {
+    root.style.setProperty(name, value);
+  });
+
+  document.body.style.backgroundColor = currentTheme.page;
+  document.body.style.backgroundImage =
+    `radial-gradient(circle, ${currentTheme.dot} 2px, transparent 2.5px)`;
+  document.body.style.backgroundSize = '22px 22px';
+
+  const screen = $('screen');
+
+  if (screen) {
+    screen.style.setProperty('--screen', currentTheme.screen);
+    screen.style.setProperty('--screen-dark', currentTheme.screenDark);
+    screen.style.setProperty('--screen-mid', currentTheme.screenMid);
+    screen.style.setProperty('--screen-light', currentTheme.screenLight);
+    screen.style.setProperty('--screen-night', currentTheme.screenNight);
+  }
+
+  palette.outline = currentTheme.outline;
+  palette.deep = currentTheme.deep;
+  palette.mid = currentTheme.mid;
+  palette.light = currentTheme.light;
+  palette.cream = currentTheme.cream;
+
+  if (announce) {
+    setToast(`THEME ${themeIndex + 1}/5 · ${currentTheme.name}`);
+  }
+}
+
+function stepTheme(direction) {
+  if (!themeSelecting || !direction) return;
+
+  applyTheme(themeIndex + direction, true);
+  tone(direction > 0 ? 620 : 480, .06);
+}
+
+function toggleThemeSelector() {
+  themeSelecting = !themeSelecting;
+  themeDirectionLock = 0;
+  centerStick();
+
+  if (themeSelecting) {
+    $('timerLabel').textContent = 'CHOOSE THEME';
+    setToast(
+      `THEME ${themeIndex + 1}/5 · ${currentTheme.name} · MOVE L/R`
+    );
+    tone(520, .08);
+  } else {
+    $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
+    setToast(`SET · ${currentTheme.name}`);
+    tone(760, .1);
+  }
+}
+
 const swimmerColors = [
   '#d7e77a', '#e7c85e', '#a9d58a',
   '#e5a96a', '#c5d58b', '#e7df8c'
@@ -465,7 +666,7 @@ function replenish() {
 /* GAME UPDATE */
 
 function tick(dt) {
-  if (mode !== 'play') return;
+  if (mode !== 'play' || themeSelecting) return;
 
   elapsed += dt;
 
@@ -668,11 +869,11 @@ const swimmer = [
 /* WATER ENVIRONMENT */
 
 function drawWater() {
-  ctx.fillStyle = dark ? '#263f39' : '#91b33e';
+  ctx.fillStyle = dark
+    ? currentTheme.waterNight
+    : currentTheme.waterDay;
 
   ctx.fillRect(0, 0, W, H);
-
-  /* Moving water */
 
   for (let y = 10; y < H; y += 22) {
     for (let x = 8; x < W; x += 29) {
@@ -680,15 +881,13 @@ function drawWater() {
         Math.sin(elapsed * .8 + y * .04 + x) * 3;
 
       ctx.fillStyle = dark
-        ? '#39584a'
-        : '#b5d35c';
+        ? currentTheme.waterNight
+        : currentTheme.waterDetail;
 
       ctx.fillRect(x + drift, y, 7, 2);
       ctx.fillRect(x + drift + 8, y - 2, 4, 2);
     }
   }
-
-  /* Pixel reeds */
 
   for (const [x, y] of [
     [18,34],
@@ -698,22 +897,17 @@ function drawWater() {
     [80,20],
     [274,306]
   ]) {
-    ctx.fillStyle = dark ? '#607c4e' : '#527c35';
+    ctx.fillStyle = currentTheme.waterReed;
 
     ctx.fillRect(x, y, 5, 3);
     ctx.fillRect(x + 3, y - 3, 5, 3);
     ctx.fillRect(x + 6, y, 4, 3);
   }
 
-  ctx.strokeStyle = dark
-    ? '#607b62'
-    : '#d6e77a';
-
+  ctx.strokeStyle = currentTheme.waterEdge;
   ctx.lineWidth = 2;
-
   ctx.strokeRect(3, 3, W - 6, H - 6);
 }
-
 
 /* RENDER GAME */
 
@@ -1012,7 +1206,6 @@ function moveStick(e) {
   let dx = e.clientX - rect.left - centerX;
   let dy = e.clientY - rect.top - centerY;
 
-  // Limit knob movement inside the circular base.
   const maxDistance = rect.width * 0.30;
   const distance = Math.hypot(dx, dy);
 
@@ -1021,16 +1214,33 @@ function moveStick(e) {
     dy = (dy / distance) * maxDistance;
   }
 
-  // Normalized movement from -1 to 1.
   stickX = dx / maxDistance;
   stickY = dy / maxDistance;
 
-  // Move the physical joystick knob.
+  if (themeSelecting) {
+    const horizontal =
+      Math.abs(stickX) > 0.48 &&
+      Math.abs(stickX) > Math.abs(stickY);
+
+    if (!horizontal) {
+      themeDirectionLock = 0;
+    } else {
+      const direction = stickX > 0 ? 1 : -1;
+
+      if (themeDirectionLock === 0) {
+        stepTheme(direction);
+        themeDirectionLock = direction;
+      }
+    }
+  }
+
   knob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
-stick.addEventListener('pointerdown', e => {
-  if (mode !== 'play' || stickPointer !== null) return;
+if (
+  (mode !== 'play' && !themeSelecting) ||
+  stickPointer !== null
+) return;
 
   // Give joystick input priority over canvas tap-to-move.
   target = null;
@@ -1085,8 +1295,8 @@ $('catchBtn').addEventListener('click', e => {
 $('selectBtn').addEventListener('click', () => {
   setToast('SCORE ' + String(score).padStart(5, '0'));
   tone(520, .07);
+  toggleThemeSelector();
 });
-
 
 /* SOUND TOGGLE */
 
@@ -1121,6 +1331,25 @@ $('soundToggle').addEventListener(
 /* KEYBOARD SUPPORT */
 
 window.addEventListener('keydown', e => {
+  if (themeSelecting) {
+  if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+    e.preventDefault();
+    stepTheme(-1);
+    return;
+  }
+
+  if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    stepTheme(1);
+    return;
+  }
+
+  if (e.key === 'Enter' || e.key === 'Escape') {
+    e.preventDefault();
+    toggleThemeSelector();
+    return;
+  }
+}
 
   if ([
     'ArrowUp',
