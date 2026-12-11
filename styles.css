@@ -2,7 +2,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
 /* =========================================
-   GATOR CHASE — POCKET ARCADE
    CLASSIC GAME BOY DESIGN
 ========================================= */
 
@@ -707,7 +706,7 @@ button:disabled {
 }
 
 .dpad-up:after {
-  content: "▲";
+  content: "â–²";
 }
 
 .dpad-right {
@@ -718,7 +717,7 @@ button:disabled {
 }
 
 .dpad-right:after {
-  content: "▶";
+  content: "â–¶";
 }
 
 .dpad-down {
@@ -729,7 +728,7 @@ button:disabled {
 }
 
 .dpad-down:after {
-  content: "▼";
+  content: "â–¼";
 }
 
 .dpad-left {
@@ -740,11 +739,11 @@ button:disabled {
 }
 
 .dpad-left:after {
-  content: "◀";
+  content: "â—€";
 }
 
 
-/* Fixed center — no joystick movement */
+/* Fixed center â€” no joystick movement */
 
 .dpad-center {
   position: absolute;
@@ -1372,7 +1371,7 @@ button:disabled {
 }
 
 
-/* SELECT / START — MOVE LOWER */
+/* SELECT / START â€” MOVE LOWER */
 
 .utility-controls {
   position: relative;
@@ -1489,4 +1488,95 @@ body::before {
       transparent 45%,
       rgba(10, 35, 24, 0.28) 100%
     );
+}
+
+/* =========================================
+   FINAL FIXES â€” POPUPS, JOYSTICK & SPACING
+========================================= */
+
+/* Keep the screen as the clipping boundary for the game,
+   but let the overlay itself handle long popup content. */
+.screen {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+}
+
+/* The scanline layer must stay behind every popup. */
+.screen::after {
+  z-index: 5;
+}
+
+/* Popup overlay */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+
+  display: grid;
+  place-items: center;
+
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Long popup cards fit inside the screen and scroll internally. */
+.card {
+  width: min(100%, 270px);
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #547a32 transparent;
+}
+
+/* Keep popup text readable and prevent long words from widening it. */
+.card h1,
+.card h2,
+.card p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the pause control above the overlay when it is positioned there. */
+.pause-screen,
+#pause {
+  z-index: 12;
+}
+
+/* Remove the old D-pad cross completely.
+   The circular base and movable knob remain. */
+.dpad::before,
+.dpad::after {
+  display: none !important;
+  content: none !important;
+}
+
+.dpad {
+  border-radius: 50%;
+}
+
+/* Slightly narrower outer shell corners and safer side spacing. */
+body {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.device {
+  border-radius: 22px 22px 26px 26px;
+}
+
+/* Keep the side spacing on narrow phones too. */
+@media (max-width: 390px) {
+  body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
