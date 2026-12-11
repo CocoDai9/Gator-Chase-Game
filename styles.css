@@ -1331,3 +1331,11 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+/* Disable text selection on the entire page */
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
