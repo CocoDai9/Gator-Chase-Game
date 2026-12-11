@@ -1195,6 +1195,9 @@ canvas.addEventListener('pointercancel', () => {
 
 /* ANALOG JOYSTICK MOVEMENT */
 
+
+/* ANALOG JOYSTICK MOVEMENT */
+
 function moveStick(e) {
   if (e.pointerId !== stickPointer) return;
 
@@ -1237,12 +1240,12 @@ function moveStick(e) {
   knob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
-if (
-  (mode !== 'play' && !themeSelecting) ||
-  stickPointer !== null
-) return;
+stick.addEventListener('pointerdown', e => {
+  if (
+    (mode !== 'play' && !themeSelecting) ||
+    stickPointer !== null
+  ) return;
 
-  // Give joystick input priority over canvas tap-to-move.
   target = null;
   stickPointer = e.pointerId;
 
@@ -1259,7 +1262,6 @@ stick.addEventListener('pointermove', moveStick);
     }
   });
 });
-
 
 /* BUTTONS */
 

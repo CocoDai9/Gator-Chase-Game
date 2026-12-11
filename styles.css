@@ -1,8 +1,12 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
 /* =========================================
-   CLASSIC GAME BOY DESIGN
+   GATOR CHASE — POCKET ARCADE
+   CLEAN CSS VERSION
+========================================= */
+
+/* =========================================
+   1. THEME VARIABLES
 ========================================= */
 
 :root {
@@ -16,9 +20,20 @@
   --screen-dark: #244b24;
   --screen-mid: #547a32;
   --screen-light: #d5e66a;
+  --screen-night: #344d43;
+
+  --water-day: #91b33e;
+  --water-night: #263f39;
+
+  --page: #244b35;
+  --dot: #6f9953;
 
   --pixel: 'Press Start 2P', 'Courier New', monospace;
 }
+
+/* =========================================
+   2. GLOBAL RESET
+========================================= */
 
 * {
   box-sizing: border-box;
@@ -44,20 +59,44 @@ body {
   align-items: center;
   justify-content: center;
 
-  padding: 4px;
+  padding: 4px 18px;
 
   overflow: hidden;
 
-  background:
+  background-color: var(--page);
+
+  background-image:
     radial-gradient(
-      ellipse at 50% 35%,
-      #ffffff 0,
-      #f2f1eb 55%,
-      #e4e2d9 100%
+      circle,
+      var(--dot) 2px,
+      transparent 2.5px
     );
+
+  background-size: 22px 22px;
+  background-position: 0 0;
+  background-attachment: fixed;
 
   color: var(--ink);
   font-family: var(--pixel);
+}
+
+/* Subtle background vignette */
+
+body::before {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 45%,
+      rgba(10, 35, 24, 0.28) 100%
+    );
 }
 
 button {
@@ -79,16 +118,15 @@ button:disabled {
   cursor: default;
 }
 
-
 /* =========================================
-   1. HANDHELD BODY
+   3. HANDHELD DEVICE
 ========================================= */
 
 .device {
   position: relative;
+  z-index: 1;
 
   width: min(100%, 420px);
-
   max-height: calc(100dvh - 8px);
 
   margin: auto;
@@ -102,23 +140,26 @@ button:disabled {
       135deg,
       var(--shell-light),
       var(--shell) 45%,
-      #d0cec1
+      var(--shell-shadow)
     );
 
   border: 1px solid #c4c2b6;
-
-  border-radius: 38px 38px 52px 52px;
+  border-radius: 22px 22px 26px 26px;
 
   box-shadow:
     inset 5px 5px 10px #ffffff99,
     inset -5px -6px 12px #aaa99d66,
-    0 18px 35px #25292320,
+    0 24px 45px rgba(20, 25, 18, .28),
+    0 12px 20px rgba(20, 25, 18, .16),
     0 5px 0 #b9b7ab;
+
+  transition:
+    background .5s,
+    box-shadow .3s;
 }
 
-
 /* =========================================
-   2. TOP POWER AREA
+   4. TOP POWER AREA
 ========================================= */
 
 .device-top {
@@ -188,9 +229,8 @@ button:disabled {
   opacity: .48;
 }
 
-
 /* =========================================
-   3. SCREEN BEZEL
+   5. SCREEN BEZEL
 ========================================= */
 
 .screen-bezel {
@@ -204,7 +244,6 @@ button:disabled {
     );
 
   border: 2px solid #77766c;
-
   border-radius: 14px;
 
   box-shadow:
@@ -215,6 +254,7 @@ button:disabled {
 
 .screen {
   position: relative;
+  isolation: isolate;
 
   overflow: hidden;
 
@@ -225,7 +265,6 @@ button:disabled {
   background: var(--screen);
 
   border: 3px solid #11180e;
-
   border-radius: 7px;
 
   color: var(--screen-dark);
@@ -238,10 +277,9 @@ button:disabled {
     color .8s;
 }
 
-
 /* Scanline effect */
 
-.screen:after {
+.screen::after {
   content: "";
 
   pointer-events: none;
@@ -262,25 +300,18 @@ button:disabled {
   mix-blend-mode: multiply;
 }
 
-
 /* Night mode */
 
 .screen.night {
-  --screen: #344d43;
-  --screen-dark: #d0df9a;
-  --screen-mid: #92b47b;
-  --screen-light: #e1edb6;
-
-  background: #344d43;
-  color: #e1edb6;
+  background: var(--screen-night);
+  color: var(--screen-light);
 
   box-shadow:
     inset 0 0 35px #0b201c99;
 }
 
-
 /* =========================================
-   4. SCREEN HEADER
+   6. SCREEN HEADER
 ========================================= */
 
 .screen-topline,
@@ -296,14 +327,13 @@ button:disabled {
 }
 
 .screen-topline {
-  padding: 0 2px 5px;
+  padding: 0 38px 5px 2px;
 
   border-bottom: 1px solid #34562d55;
 }
 
-
 /* =========================================
-   5. GAME HUD
+   7. GAME HUD
 ========================================= */
 
 .hud {
@@ -344,7 +374,6 @@ button:disabled {
   font-size: 8px;
 }
 
-
 /* Progress bar */
 
 .progress-track {
@@ -366,9 +395,8 @@ button:disabled {
   transition: width .25s;
 }
 
-
 /* =========================================
-   6. GAME POND
+   8. GAME POND
 ========================================= */
 
 .pond {
@@ -378,7 +406,7 @@ button:disabled {
 
   border: 2px solid var(--screen-dark);
 
-  background: #8fb43a;
+  background: var(--water-day);
 
   box-shadow:
     inset 0 0 0 2px #d9e77b55;
@@ -397,12 +425,11 @@ button:disabled {
 }
 
 .screen.night .pond {
-  background: #344d43;
+  background: var(--water-night);
 }
 
-
 /* =========================================
-   7. SCREEN FOOTER
+   9. SCREEN FOOTER & PAUSE
 ========================================= */
 
 .screen-footer {
@@ -412,13 +439,20 @@ button:disabled {
   letter-spacing: 1px;
 }
 
+.pause-screen,
+#pause {
+  position: relative;
+
+  z-index: 12;
+
+  flex-shrink: 0;
+}
+
 .pause-screen {
   position: absolute;
 
   right: 12px;
   top: 10px;
-
-  z-index: 8;
 
   width: 27px;
   height: 24px;
@@ -436,22 +470,25 @@ button:disabled {
   opacity: .22;
 }
 
-
 /* =========================================
-   8. GAME OVERLAY
+   10. GAME OVERLAY & POPUPS
 ========================================= */
 
 .cover {
   position: absolute;
 
-  z-index: 4;
+  z-index: 10;
 
   inset: 0;
 
   display: grid;
   place-items: center;
 
-  padding: 12px;
+  padding: 10px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 
   background: #1b301d9c;
 
@@ -464,8 +501,19 @@ button:disabled {
 
 .card {
   width: min(100%, 270px);
+  max-width: 100%;
+
+  max-height: 100%;
+  min-height: 0;
 
   padding: 19px 15px 16px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #547a32 transparent;
 
   text-align: center;
 
@@ -474,10 +522,9 @@ button:disabled {
   color: #244b24;
 
   border: 3px solid #244b24;
+  border-radius: 2px;
 
   box-shadow: 5px 5px 0 #172e20;
-
-  border-radius: 2px;
 
   animation: card-in .35s steps(5) both;
 }
@@ -507,6 +554,13 @@ button:disabled {
   line-height: 2;
 
   margin: 0 0 13px;
+}
+
+.card h1,
+.card h2,
+.card p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .insert-hint {
@@ -541,8 +595,9 @@ button:disabled {
     inset 2px 2px #0003;
 }
 
-
-/* Notification */
+/* =========================================
+   11. NOTIFICATION TOAST
+========================================= */
 
 .toast {
   position: absolute;
@@ -571,9 +626,8 @@ button:disabled {
   animation: toast-pop .85s steps(5) both;
 }
 
-
 /* =========================================
-   9. DEVICE BRANDING
+   12. DEVICE BRANDING
 ========================================= */
 
 .model-label {
@@ -603,9 +657,8 @@ button:disabled {
   color: #858379;
 }
 
-
 /* =========================================
-   10. CLASSIC FIXED D-PAD
+   13. MAIN CONTROLS LAYOUT
 ========================================= */
 
 .controls {
@@ -621,170 +674,110 @@ button:disabled {
   width: 48%;
 }
 
+/* =========================================
+   14. ANALOG JOYSTICK
+========================================= */
+
+#stick,
 .dpad {
   position: relative;
 
-  width: 118px;
-  height: 118px;
+  width: 108px;
+  height: 108px;
 
   max-width: 100%;
+  flex: none;
 
   margin: auto;
 
-  touch-action: none;
-
-  user-select: none;
-
-  cursor: pointer;
-
-  filter:
-    drop-shadow(2px 4px 1px #aaa89d);
-}
-
-
-/* Fixed cross shape */
-
-.dpad:before,
-.dpad:after {
-  content: "";
-
-  position: absolute;
+  border-radius: 50%;
 
   background:
-    linear-gradient(
-      90deg,
-      #20211e,
-      #393a33 50%,
-      #20211e
+    radial-gradient(
+      circle,
+      #343a30 0 24%,
+      #252b24 25% 48%,
+      #1c211c 49% 100%
     );
 
-  border: 1px solid #11130f;
+  border: 3px solid #171c17;
+
+  box-shadow:
+    inset 3px 3px 7px #ffffff18,
+    inset -3px -3px 7px #0008,
+    2px 4px 2px #aaa89d;
+
+  touch-action: none;
+  user-select: none;
+
+  cursor: grab;
 }
 
-.dpad:before {
-  width: 37%;
-  height: 100%;
+/* Remove old directional cross */
 
-  left: 31.5%;
-  top: 0;
+.dpad::before,
+.dpad::after {
+  display: none !important;
+  content: none !important;
 }
 
-.dpad:after {
-  height: 37%;
-  width: 100%;
-
-  top: 31.5%;
-  left: 0;
-}
-
-
-/* Direction indicators */
+/* Hide old directional arrows */
 
 .dpad span {
-  display: block;
-
-  position: absolute;
-
-  z-index: 3;
-
-  color: #aaa99d;
-
-  font-size: 12px;
-
-  line-height: 1;
-
-  pointer-events: none;
-
-  text-align: center;
+  display: none;
 }
 
-.dpad-up {
-  left: 50%;
-  top: 7%;
+/* Movable joystick knob */
 
-  transform: translateX(-50%);
-}
-
-.dpad-up:after {
-  content: "â–²";
-}
-
-.dpad-right {
-  right: 7%;
-  top: 50%;
-
-  transform: translateY(-50%);
-}
-
-.dpad-right:after {
-  content: "â–¶";
-}
-
-.dpad-down {
-  left: 50%;
-  bottom: 7%;
-
-  transform: translateX(-50%);
-}
-
-.dpad-down:after {
-  content: "â–¼";
-}
-
-.dpad-left {
-  left: 7%;
-  top: 50%;
-
-  transform: translateY(-50%);
-}
-
-.dpad-left:after {
-  content: "â—€";
-}
-
-
-/* Fixed center â€” no joystick movement */
-
+#knob,
 .dpad-center {
   position: absolute;
 
   z-index: 2;
 
+  width: 43px;
+  height: 43px;
+
   left: 50%;
   top: 50%;
 
-  width: 32px;
-  height: 32px;
+  margin: -21.5px 0 0 -21.5px;
 
-  transform: translate(-50%, -50%);
-
-  border-radius: 0;
+  border-radius: 50%;
 
   background:
     linear-gradient(
       145deg,
-      #34352f,
-      #20211e
+      #aebc8a,
+      #71845d
     );
 
-  border: 1px solid #11130f;
+  border: 3px solid #35432d;
 
-  box-shadow: none;
+  box-shadow:
+    inset 3px 3px 4px #ffffff70,
+    inset -3px -3px 4px #3e5034,
+    2px 3px 3px #1118;
 
   pointer-events: none;
+
+  transform: translate(0, 0);
+
+  transition: background .12s;
 }
 
-
-/* D-pad press feedback */
-
-.dpad:active:before,
-.dpad:active:after {
-  filter: brightness(1.3);
+#stick:active,
+.dpad:active {
+  cursor: grabbing;
 }
 
+#stick:active #knob,
+.dpad:active .dpad-center {
+  background: #c1d49b;
+}
 
 /* =========================================
-   11. A / B ACTION BUTTONS
+   15. A / B ACTION BUTTONS
 ========================================= */
 
 .action-wrap {
@@ -866,12 +859,15 @@ button:disabled {
   top: 0;
 }
 
-
 /* =========================================
-   12. SELECT / START BUTTONS
+   16. SELECT / START BUTTONS
 ========================================= */
 
 .utility-controls {
+  position: relative;
+
+  z-index: 1;
+
   display: flex;
 
   justify-content: center;
@@ -879,7 +875,9 @@ button:disabled {
 
   gap: 42px;
 
-  padding: 9px 0 12px;
+  margin-top: 12px;
+
+  padding: 12px 0 10px;
 }
 
 .utility-controls button {
@@ -914,9 +912,8 @@ button:disabled {
   transform: translateY(2px);
 }
 
-
 /* =========================================
-   13. SPEAKER
+   17. SPEAKER
 ========================================= */
 
 .speaker {
@@ -946,9 +943,8 @@ button:disabled {
     inset 1px 1px 2px #77766d;
 }
 
-
 /* =========================================
-   14. DEVICE FOOTER
+   18. DEVICE FOOTER
 ========================================= */
 
 .device-footer {
@@ -967,9 +963,8 @@ button:disabled {
   padding: 0 4px;
 }
 
-
 /* =========================================
-   15. ANIMATIONS
+   19. ANIMATIONS
 ========================================= */
 
 @keyframes blink {
@@ -1023,9 +1018,8 @@ button:disabled {
   }
 }
 
-
 /* =========================================
-   16. MEDIUM SCREENS
+   20. MEDIUM HEIGHT SCREENS
 ========================================= */
 
 @media (max-height: 700px) {
@@ -1043,14 +1037,18 @@ button:disabled {
     padding-top: 5px;
   }
 
+  #stick,
   .dpad {
-    width: 95px;
-    height: 95px;
+    width: 88px;
+    height: 88px;
   }
 
+  #knob,
   .dpad-center {
-    width: 26px;
-    height: 26px;
+    width: 37px;
+    height: 37px;
+
+    margin: -18.5px 0 0 -18.5px;
   }
 
   .action-wrap {
@@ -1071,13 +1069,18 @@ button:disabled {
   }
 
   .utility-controls {
-    gap: 32px;
-    padding: 5px 0 7px;
+    gap: 30px;
+
+    margin-top: 10px;
+
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .utility-controls button {
     width: 100px;
     min-width: 100px;
+
     padding: 8px;
   }
 
@@ -1086,15 +1089,15 @@ button:disabled {
   }
 }
 
-
 /* =========================================
-   17. SHORT SCREENS
+   21. SHORT HEIGHT SCREENS
 ========================================= */
 
 @media (max-height: 560px) {
 
   .device {
     width: min(100%, 370px);
+
     padding: 6px 12px;
   }
 
@@ -1130,18 +1133,18 @@ button:disabled {
     padding: 3px;
   }
 
+  #stick,
   .dpad {
     width: 72px;
     height: 72px;
   }
 
+  #knob,
   .dpad-center {
-    width: 21px;
-    height: 21px;
-  }
+    width: 32px;
+    height: 32px;
 
-  .dpad span {
-    font-size: 9px;
+    margin: -16px 0 0 -16px;
   }
 
   .action-wrap {
@@ -1151,6 +1154,7 @@ button:disabled {
   .action-button {
     width: 40px;
     height: 40px;
+
     font-size: 13px;
   }
 
@@ -1164,13 +1168,18 @@ button:disabled {
 
   .utility-controls {
     gap: 25px;
-    padding: 3px 0 5px;
+
+    margin-top: 5px;
+
+    padding: 5px 0;
   }
 
   .utility-controls button {
     width: 90px;
     min-width: 90px;
+
     padding: 7px;
+
     font-size: 7px;
   }
 
@@ -1183,19 +1192,20 @@ button:disabled {
   }
 }
 
-
 /* =========================================
-   18. MOBILE WIDTH
+   22. MOBILE WIDTH
 ========================================= */
 
 @media (max-width: 390px) {
 
   body {
-    padding: 4px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .device {
     width: 100%;
+
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -1227,12 +1237,16 @@ button:disabled {
   }
 }
 
-
 /* =========================================
-   19. VERY SMALL MOBILE
+   23. VERY SMALL MOBILE
 ========================================= */
 
 @media (max-width: 340px) {
+
+  body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 
   .device {
     padding-left: 8px;
@@ -1243,6 +1257,7 @@ button:disabled {
     height: clamp(110px, 23dvh, 180px);
   }
 
+  #stick,
   .dpad {
     width: 85px;
     height: 85px;
@@ -1260,6 +1275,7 @@ button:disabled {
   .utility-controls button {
     width: 90px;
     min-width: 90px;
+
     font-size: 7px;
   }
 
@@ -1268,376 +1284,50 @@ button:disabled {
   }
 }
 
+/* =========================================
+   24. POPUP SMALL SCREEN ADJUSTMENTS
+========================================= */
+
+@media (max-height: 560px) {
+
+  .cover {
+    padding: 6px;
+  }
+
+  .card {
+    padding: 12px 10px;
+  }
+
+  .card-kicker {
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    margin-bottom: 8px;
+  }
+
+  .insert-hint {
+    margin: 5px 0 8px;
+  }
+
+  .card button {
+    padding: 8px 10px;
+  }
+}
 
 /* =========================================
-   20. REDUCED MOTION ACCESSIBILITY
+   25. ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
   *,
-  *:before,
-  *:after {
+  *::before,
+  *::after {
     animation-duration: .01ms !important;
 
     animation-iteration-count: 1 !important;
 
     scroll-behavior: auto !important;
   }
-}
-
-/* ANALOG JOYSTICK */
-
-/* Circular joystick base */
-#stick,
-.dpad {
-  position: relative;
-  width: 108px;
-  height: 108px;
-  flex: none;
-
-  border-radius: 50%;
-
-  background:
-    radial-gradient(
-      circle,
-      #343a30 0 24%,
-      #252b24 25% 48%,
-      #1c211c 49% 100%
-    );
-
-  border: 3px solid #171c17;
-
-  box-shadow:
-    inset 3px 3px 7px #ffffff18,
-    inset -3px -3px 7px #0008,
-    2px 4px 2px #aaa89d;
-
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-}
-
-/* Movable circular knob */
-#knob,
-.dpad-center {
-  position: absolute;
-
-  width: 43px;
-  height: 43px;
-
-  left: 50%;
-  top: 50%;
-
-  margin: -21.5px 0 0 -21.5px;
-
-  border-radius: 50%;
-
-  background:
-    linear-gradient(
-      145deg,
-      #aebc8a,
-      #71845d
-    );
-
-  border: 3px solid #35432d;
-
-  box-shadow:
-    inset 3px 3px 4px #ffffff70,
-    inset -3px -3px 4px #3e5034,
-    2px 3px 3px #1118;
-
-  pointer-events: none;
-
-  transform: translate(0, 0);
-
-  transition: background .12s;
-}
-
-/* Hide old directional arrows */
-.dpad span {
-  display: none;
-}
-
-/* Joystick movement feedback */
-#stick:active,
-.dpad:active {
-  cursor: grabbing;
-}
-
-#stick:active #knob,
-.dpad:active .dpad-center {
-  background: #c1d49b;
-}
-
-
-/* SELECT / START â€” MOVE LOWER */
-
-.utility-controls {
-  position: relative;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  gap: 42px;
-
-  margin-top: 12px;
-
-  padding-top: 12px;
-  padding-bottom: 10px;
-
-  z-index: 1;
-}
-
-.utility-controls button {
-  width: 108px;
-  min-width: 108px;
-
-  padding: 10px 12px;
-}
-
-/* Keep pause button visible */
-.pause-screen,
-#pause {
-  position: relative;
-  z-index: 20;
-  flex-shrink: 0;
-}
-
-/* Reserve space around screen controls */
-.screen-topline {
-  padding-right: 38px;
-}
-
-
-/* MOBILE ADJUSTMENTS */
-
-@media (max-height: 700px) {
-  #stick,
-  .dpad {
-    width: 88px;
-    height: 88px;
-  }
-
-  #knob,
-  .dpad-center {
-    width: 37px;
-    height: 37px;
-    margin: -18.5px 0 0 -18.5px;
-  }
-
-  .utility-controls {
-    margin-top: 10px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-    gap: 30px;
-  }
-}
-
-@media (max-height: 560px) {
-  #stick,
-  .dpad {
-    width: 72px;
-    height: 72px;
-  }
-
-  #knob,
-  .dpad-center {
-    width: 32px;
-    height: 32px;
-    margin: -16px 0 0 -16px;
-  }
-
-  .utility-controls {
-    margin-top: 5px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-  }
-}
-
-/* BACKGROUND */
-
-body {
-  background-color: #244b35;
-
-  background-image:
-    radial-gradient(
-      circle,
-      #6f9953 2px,
-      transparent 2.5px
-    );
-
-  background-size: 22px 22px;
-  background-position: 0 0;
-
-  background-attachment: fixed;
-}
-
-/* Optional subtle texture */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-
-  background:
-    radial-gradient(
-      ellipse at center,
-      transparent 45%,
-      rgba(10, 35, 24, 0.28) 100%
-    );
-}
-
-/* =========================================
-   FINAL FIXES â€” POPUPS, JOYSTICK & SPACING
-========================================= */
-
-/* Keep the screen as the clipping boundary for the game,
-   but let the overlay itself handle long popup content. */
-.screen {
-  position: relative;
-  min-height: 0;
-  isolation: isolate;
-}
-
-/* The scanline layer must stay behind every popup. */
-.screen::after {
-  z-index: 5;
-}
-
-/* Popup overlay */
-.cover {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-
-  display: grid;
-  place-items: center;
-
-  padding: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Long popup cards fit inside the screen and scroll internally. */
-.card {
-  width: min(100%, 270px);
-  max-width: 100%;
-  max-height: 100%;
-  min-height: 0;
-
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-
-  scrollbar-width: thin;
-  scrollbar-color: #547a32 transparent;
-}
-
-/* Keep popup text readable and prevent long words from widening it. */
-.card h1,
-.card h2,
-.card p {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* Keep the pause control above the overlay when it is positioned there. */
-.pause-screen,
-#pause {
-  z-index: 12;
-}
-
-/* Remove the old D-pad cross completely.
-   The circular base and movable knob remain. */
-.dpad::before,
-.dpad::after {
-  display: none !important;
-  content: none !important;
-}
-
-.dpad {
-  border-radius: 50%;
-}
-
-/* Slightly narrower outer shell corners and safer side spacing. */
-body {
-  padding-left: 12px;
-  padding-right: 12px;
-}
-
-.device {
-  border-radius: 22px 22px 26px 26px;
-}
-
-/* Keep the side spacing on narrow phones too. */
-@media (max-width: 390px) {
-  body {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-}
-
-/* =================================
-   DYNAMIC THEME COLORS
-================================= */
-
-:root {
-  --shell: #d8d5c8;
-  --shell-light: #eeecdf;
-  --shell-shadow: #aaa99d;
-
-  --screen: #a8c51c;
-  --screen-dark: #244b24;
-  --screen-mid: #547a32;
-  --screen-light: #d5e66a;
-  --screen-night: #344d43;
-
-  --water-day: #91b33e;
-  --water-night: #263f39;
-}
-
-/* Handheld shell */
-.device {
-  background: linear-gradient(
-    135deg,
-    var(--shell-light),
-    var(--shell) 45%,
-    var(--shell-shadow)
-  );
-
-  transition: background .35s ease;
-}
-
-/* Screen */
-.screen {
-  background: var(--screen);
-  color: var(--screen-dark);
-
-  transition:
-    background .35s ease,
-    color .35s ease;
-}
-
-/* Night mode */
-.screen.night {
-  background: var(--screen-night);
-}
-
-/* Theme selector notification */
-#toast {
-  transition: opacity .2s ease;
-}
-
-/* Joystick */
-#stick {
-  border-radius: 50%;
-  touch-action: none;
-}
-
-#knob {
-  border-radius: 50%;
 }
