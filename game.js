@@ -163,7 +163,6 @@ let themeDirectionLock = 0;
 
 /* =================================
    APPLY THEME
-   Important: Theme changes never reset game.
 ================================= */
 
 function applyTheme(index, announce = false) {
@@ -175,17 +174,14 @@ function applyTheme(index, announce = false) {
   const vars = {
     '--page': currentTheme.page,
     '--dot': currentTheme.dot,
-
     '--shell': currentTheme.shell,
     '--shell-light': currentTheme.shellLight,
     '--shell-shadow': currentTheme.shellShadow,
-
     '--screen': currentTheme.screen,
     '--screen-dark': currentTheme.screenDark,
     '--screen-mid': currentTheme.screenMid,
     '--screen-light': currentTheme.screenLight,
     '--screen-night': currentTheme.screenNight,
-
     '--water-day': currentTheme.waterDay,
     '--water-night': currentTheme.waterNight
   };
@@ -211,7 +207,6 @@ function applyTheme(index, announce = false) {
     screen.style.setProperty('--screen-night', currentTheme.screenNight);
   }
 
-  // Update pixel sprite palette.
   palette.outline = currentTheme.outline;
   palette.deep = currentTheme.deep;
   palette.mid = currentTheme.mid;
@@ -219,9 +214,7 @@ function applyTheme(index, announce = false) {
   palette.cream = currentTheme.cream;
 
   if (announce) {
-    setToast(
-      `THEME ${themeIndex + 1}/5 ${currentTheme.name}`
-    );
+    setToast(`THEME ${themeIndex + 1}/5 ${currentTheme.name}`);
   }
 }
 
@@ -345,6 +338,7 @@ let ripples = [];
 let particles = [];
 
 let flash = 0;
+let bombFlash = 0;
 
 let entrants = 0;
 let nextEntry = 0;
@@ -355,6 +349,151 @@ let audioContext = null;
 const stick = $('stick');
 const knob = $('knob');
 const music = $('backgroundMusic');
+
+/* =================================
+   BOMB SYSTEM
+================================= */
+
+let bombs = [];
+
+let nextBombSpawn = 0;
+
+const MAX_BOMBS = 2;
+const BOMB_SPAWN_MIN = 7;
+const BOMB_SPAWN_MAX = 12;
+
+function makeBomb(x, y) {
+  return {
+    x,
+    y,
+
+    tx: x,
+    ty: y,
+
+    wait: .3 + Math.random() * .5,
+
+    speed: 35 + Math.random() * 15,
+
+    phase: Math.random() * 6.28
+  };
+}
+
+function spawnBomb() {
+  if (
+    bombs.length >= MAX_BOMBS ||
+    mode !== 'play'
+  ) return false;
+
+  const head = chain[0];
+
+  let spots = entrySpots.filter(([x, y]) =>
+    Math.hypot(x - head.x, y - head.y) > 105 &&
+    swimmers.every(s =>
+      Math.hypot(x - s.x, y - s.y) > 30
+    ) &&
+    bombs.every(b =>
+      Math.hypot(x - b.x, y - b.y) > 40
+    )
+  );
+
+  if (!spots.length) {
+    spots = entrySpots.filter(([x, y]) =>
+      Math.hypot(x - head.x, y - head.y) > 75
+    );
+  }
+
+  if (!spots.length) return false;
+
+  const [x, y] =
+    spots[Math.floor(Math.random() * spots.length)];
+
+  bombs.push(makeBomb(x, y));
+
+  if (dark) {
+    ripples.push({ x, y, age: 0 });
+  }
+
+  tone(180, .12, 'square', .025);
+
+  setToast('BOMB IN THE WATER!');
+
+  return true;
+}
+
+function updateBombs(dt) {
+  for (const b of bombs) {
+    b.phase += dt * 4;
+
+    const dx = b.tx - b.x;
+    const dy = b.ty - b.y;
+
+    const distance = Math.hypot(dx, dy);
+
+    if (distance > .5) {
+      const step = Math.min(
+        distance,
+        dt * b.speed
+      );
+
+      b.x += dx / distance * step;
+      b.y += dy / distance * step;
+
+    } else if ((b.wait -= dt) <= 0) {
+      const choices = [
+        [32, 0],
+        [-32, 0],
+        [0, 32],
+        [0, -32],
+        [24, 24],
+        [-24, -24]
+      ]
+        .map(([x, y]) => ({
+          x: b.x + x,
+          y: b.y + y
+        }))
+        .filter(p =>
+          p.x > 18 &&
+          p.x < W - 18 &&
+          p.y > 18 &&
+          p.y < H - 18
+        );
+
+      if (choices.length) {
+        const p =
+          choices[Math.floor(Math.random() * choices.length)];
+
+        b.tx = p.x;
+        b.ty = p.y;
+      }
+
+      b.wait = .3 + Math.random() * .5;
+    }
+  }
+}
+
+function addBombBurst(x, y) {
+  for (let i = 0; i < 24; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 35 + Math.random() * 110;
+
+    particles.push({
+      x,
+      y,
+
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+
+      life: .35 + Math.random() * .4,
+      max: .75,
+
+      size: 2 + Math.random() * 3,
+
+      color: Math.random() > .5
+        ? '#ff5544'
+        : '#ffcc55'
+    });
+  }
+}
 
 /* =================================
    AUDIO SYSTEM
@@ -439,15 +578,17 @@ function sfx(name) {
 
   } else if (name === 'splash') {
     tone(290, .07, 'triangle', .02);
+
+  } else if (name === 'bomb') {
+    tone(130, .25, 'sawtooth', .06);
+    setTimeout(() => tone(75, .3, 'triangle', .05), 90);
   }
 }
 
 function playMusic() {
   if (!soundOn || !music) return;
 
-  music.play().catch(() => {
-    // Browser may block autoplay until another user interaction.
-  });
+  music.play().catch(() => {});
 }
 
 function stopMusic() {
@@ -581,6 +722,13 @@ function reset() {
   particles = [];
 
   flash = 0;
+  bombFlash = 0;
+
+  // Reset all bombs.
+  bombs = [];
+
+  nextBombSpawn =
+    5 + Math.random() * 5;
 
   target = null;
 
@@ -665,7 +813,6 @@ function setMode(next) {
 ================================= */
 
 function startGame() {
-  // Theme selection must never accidentally reset progress.
   if (themeSelecting) {
     exitThemeSelector();
     return;
@@ -678,8 +825,6 @@ function startGame() {
   target = null;
   keys.clear();
 
-  // Paused means resume.
-  // Ready or won means start a fresh game.
   if (mode !== 'paused') {
     reset();
   }
@@ -759,7 +904,7 @@ function addBurst(x, y, success) {
 }
 
 /* =================================
-   CATCH MECHANIC
+   CATCH MECHANIC + BOMB PENALTY
 ================================= */
 
 function catchTarget() {
@@ -773,26 +918,72 @@ function catchTarget() {
 
   if (!tip) return;
 
-  let nearest = null;
-  let range = 34;
+  let nearestSwimmer = null;
+  let swimmerRange = 34;
 
+  let nearestBomb = null;
+  let bombRange = 34;
+
+  // Find nearest swimmer.
   for (const s of swimmers) {
     const d = Math.hypot(
       s.x - tip.x,
       s.y - tip.y
     );
 
-    if (d < range) {
-      nearest = s;
-      range = d;
+    if (d < swimmerRange) {
+      nearestSwimmer = s;
+      swimmerRange = d;
     }
   }
 
-  flash = .25;
+  // Find nearest bomb.
+  for (const b of bombs) {
+    const d = Math.hypot(
+      b.x - tip.x,
+      b.y - tip.y
+    );
 
-  addBurst(tip.x, tip.y, !!nearest);
+    if (d < bombRange) {
+      nearestBomb = b;
+      bombRange = d;
+    }
+  }
 
-  if (!nearest) {
+  // Bomb takes priority if it is closer.
+  if (
+    nearestBomb &&
+    (
+      !nearestSwimmer ||
+      bombRange <= swimmerRange
+    )
+  ) {
+    bombs = bombs.filter(b => b !== nearestBomb);
+
+    const lostPoints = Math.floor(score * .5);
+
+    score = Math.max(0, score - lostPoints);
+
+    flash = .35;
+    bombFlash = .35;
+
+    addBombBurst(nearestBomb.x, nearestBomb.y);
+
+    sfx('bomb');
+
+    syncHud();
+
+    setToast(`BOOM! -${lostPoints} POINTS`);
+
+    return;
+  }
+
+  // No swimmer found.
+  if (!nearestSwimmer) {
+    flash = .25;
+
+    addBurst(tip.x, tip.y, false);
+
     sfx('miss');
 
     setToast('TOO FAR!');
@@ -800,12 +991,19 @@ function catchTarget() {
     return;
   }
 
-  swimmers = swimmers.filter(s => s !== nearest);
+  // Normal swimmer caught.
+  swimmers = swimmers.filter(
+    s => s !== nearestSwimmer
+  );
+
+  flash = .25;
+
+  addBurst(tip.x, tip.y, true);
 
   caught++;
   score += 100;
 
-  // Add one body segment to the gator.
+  // Add one body segment.
   chain.push({
     ...chain[chain.length - 1]
   });
@@ -816,7 +1014,6 @@ function catchTarget() {
 
   setToast('+100');
 
-  // Schedule a replacement swimmer.
   if (swimmers.length < 8) {
     nextEntry = elapsed + 1.2;
   }
@@ -900,6 +1097,7 @@ function tick(dt) {
   syncLights();
 
   flash = Math.max(0, flash - dt);
+  bombFlash = Math.max(0, bombFlash - dt);
 
   const tip = chain[0];
 
@@ -1055,9 +1253,29 @@ function tick(dt) {
     }
   }
 
-  /* SPAWN */
+  /* SPAWN SWIMMERS */
 
   replenish();
+
+  /* SPAWN BOMBS */
+
+  if (
+    elapsed >= nextBombSpawn &&
+    bombs.length < MAX_BOMBS
+  ) {
+    const spawned = spawnBomb();
+
+    nextBombSpawn =
+      elapsed +
+      BOMB_SPAWN_MIN +
+      Math.random() * (
+        BOMB_SPAWN_MAX - BOMB_SPAWN_MIN
+      );
+  }
+
+  /* BOMB MOVEMENT */
+
+  updateBombs(dt);
 
   /* RIPPLES */
 
@@ -1135,6 +1353,19 @@ const swimmer = [
   '..ssss..',
   '.oowwoo.',
   'oo....oo'
+];
+
+const bombSprite = [
+  '....ff....',
+  '...f..f...',
+  '....ff....',
+  '..oooooo..',
+  '.obbbbbbo.',
+  'obbbbbbbbo',
+  'obbbbbbbbo',
+  '.obbbbbbo.',
+  '..oooooo..',
+  '...oooo...'
 ];
 
 /* =================================
@@ -1324,6 +1555,56 @@ function draw() {
     );
   }
 
+  /* BOMBS */
+
+  for (const b of bombs) {
+    if (
+      dark &&
+      Math.hypot(
+        b.x - chain[0].x,
+        b.y - chain[0].y
+      ) > 30
+    ) {
+      continue;
+    }
+
+    const bob = Math.sin(b.phase) * 1.5;
+
+    // Bomb body.
+    pixelSprite(
+      bombSprite,
+      b.x,
+      b.y + bob,
+      3,
+      {
+        o: '#171717',
+        b: '#292929',
+        f: '#ff5544'
+      }
+    );
+
+    // Flashing fuse spark.
+    if (Math.sin(b.phase * 3) > -.2) {
+      ctx.fillStyle = '#ffe45c';
+
+      ctx.fillRect(
+        Math.round(b.x + 7),
+        Math.round(b.y - 18 + bob),
+        4,
+        4
+      );
+
+      ctx.fillStyle = '#ff7444';
+
+      ctx.fillRect(
+        Math.round(b.x + 10),
+        Math.round(b.y - 22 + bob),
+        2,
+        2
+      );
+    }
+  }
+
   /* CATCH RANGE */
 
   const tip = chain[0];
@@ -1435,9 +1716,21 @@ function draw() {
 
   ctx.globalAlpha = 1;
 
-  /* CATCH FLASH */
+  /* BOMB FLASH */
 
-  if (flash > 0) {
+  if (bombFlash > 0) {
+    ctx.fillStyle = '#ff4433';
+
+    ctx.globalAlpha = bombFlash * .65;
+
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalAlpha = 1;
+  }
+
+  /* NORMAL CATCH FLASH */
+
+  else if (flash > 0) {
     ctx.fillStyle = '#f0f5b4';
 
     ctx.globalAlpha = flash * 1.5;
@@ -1611,12 +1904,10 @@ stick.addEventListener('pointermove', moveStick);
    START BUTTON HANDLING
 ================================= */
 
-// Main overlay button.
 $('start').addEventListener('click', () => {
   startGame();
 });
 
-// Physical START button.
 $('startBtn').addEventListener('click', () => {
   if (themeSelecting) {
     exitThemeSelector();
@@ -1646,7 +1937,6 @@ $('pauseB').addEventListener('click', pauseGame);
    CATCH BUTTON
 ================================= */
 
-// Mouse / touch.
 $('catchBtn').addEventListener('pointerdown', e => {
   if (e.button === 0) {
     e.preventDefault();
@@ -1654,7 +1944,6 @@ $('catchBtn').addEventListener('pointerdown', e => {
   }
 });
 
-// Keyboard accessibility.
 $('catchBtn').addEventListener('click', e => {
   if (e.detail === 0) {
     catchTarget();
@@ -1744,8 +2033,6 @@ window.addEventListener('keydown', e => {
       return;
     }
 
-    // Enter exits theme selector.
-    // It does NOT restart the game.
     if (key === 'Enter') {
       e.preventDefault();
 
@@ -1825,9 +2112,7 @@ window.addEventListener('keyup', e => {
   keys.delete(normalizeKey(e.key));
 });
 
-/* =================================
-   CLEAR INPUT WHEN WINDOW LOSES FOCUS
-================================= */
+//
 
 window.addEventListener('blur', () => {
   keys.clear();
@@ -1837,9 +2122,7 @@ window.addEventListener('blur', () => {
   centerStick();
 });
 
-/* =================================
-   AUTO PAUSE WHEN TAB IS HIDDEN
-================================= */
+//
 
 document.addEventListener('visibilitychange', () => {
   if (
@@ -1850,9 +2133,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* =================================
-   INITIALIZE
-================================= */
+//
 
 applyTheme(0);
 
