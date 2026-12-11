@@ -1001,13 +1001,58 @@ canvas.addEventListener('pointercancel', () => {
 
 /* D-PAD MOVEMENT */
 
-stick.addEventListener('pointerdown', e => {
-  if (
-    mode !== 'play' ||
-    stickPointer !== null
-  ) {
-    return;
+const directions = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight'
+];
+
+function centerStick() {
+  stickPointer = null;
+
+  stickX = 0;
+  stickY = 0;
+
+  directions.forEach(key => keys.delete(key));
+
+  // The center of the D-pad stays fixed.
+  knob.style.transform = 'translate(-50%, -50%)';
+}
+
+function moveStick(e) {
+  if (e.pointerId !== stickPointer) return;
+
+  const rect = stick.getBoundingClientRect();
+
+  const x =
+    (e.clientX - rect.left - rect.width / 2) /
+    (rect.width / 2);
+
+  const y =
+    (e.clientY - rect.top - rect.height / 2) /
+    (rect.height / 2);
+
+  const deadZone = 0.18;
+
+  directions.forEach(key => keys.delete(key));
+
+  // Horizontal direction
+  if (Math.abs(x) > deadZone) {
+    keys.add(x > 0 ? 'ArrowRight' : 'ArrowLeft');
   }
+
+  // Vertical direction
+  if (Math.abs(y) > deadZone) {
+    keys.add(y > 0 ? 'ArrowDown' : 'ArrowUp');
+  }
+
+  // No moving joystick knob.
+  knob.style.transform = 'translate(-50%, -50%)';
+}
+
+stick.addEventListener('pointerdown', e => {
+  if (mode !== 'play' || stickPointer !== null) return;
 
   target = null;
   stickPointer = e.pointerId;
@@ -1017,43 +1062,19 @@ stick.addEventListener('pointerdown', e => {
   moveStick(e);
 });
 
-function moveStick(e) {
-  if (e.pointerId !== stickPointer) return;
-
-  const b = stick.getBoundingClientRect();
-  const radius = b.width * .37;
-
-  let x = (
-    e.clientX - b.left - b.width / 2
-  ) / radius;
-
-  let y = (
-    e.clientY - b.top - b.height / 2
-  ) / radius;
-
-  const n = Math.max(1, Math.hypot(x, y));
-
-  stickX = x / n;
-  stickY = y / n;
-
-  knob.style.transform =
-    `translate(calc(-50% + ${stickX * radius}px), calc(-50% + ${stickY * radius}px))`;
-}
-
 stick.addEventListener('pointermove', moveStick);
 
 [
   'pointerup',
   'pointercancel',
   'lostpointercapture'
-].forEach(ev => {
-  stick.addEventListener(ev, e => {
+].forEach(eventName => {
+  stick.addEventListener(eventName, e => {
     if (e.pointerId === stickPointer) {
       centerStick();
     }
   });
 });
-
 
 /* BUTTONS */
 

@@ -1,32 +1,62 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
+/* =========================================
+   GATOR CHASE — POCKET ARCADE
+   CLASSIC GAME BOY DESIGN
+========================================= */
+
 :root {
   --shell: #d8d5c8;
   --shell-light: #eeecdf;
   --shell-shadow: #aaa99d;
+
   --ink: #252923;
+
   --screen: #a8c51c;
   --screen-dark: #244b24;
   --screen-mid: #547a32;
   --screen-light: #d5e66a;
+
   --pixel: 'Press Start 2P', 'Courier New', monospace;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+}
 
 html {
-  min-height: 100%;
   background: #eeede7;
 }
 
 body {
-  margin: 0;
   min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 24px 12px;
-  background: radial-gradient(ellipse at 50% 35%, #fff 0, #f2f1eb 55%, #e4e2d9 100%);
+  min-height: 100dvh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      #ffffff 0,
+      #f2f1eb 55%,
+      #e4e2d9 100%
+    );
+
   color: var(--ink);
   font-family: var(--pixel);
 }
@@ -37,6 +67,7 @@ button {
   cursor: pointer;
   touch-action: manipulation;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible {
@@ -49,72 +80,134 @@ button:disabled {
   cursor: default;
 }
 
-/* HANDHELD BODY */
+
+/* =========================================
+   1. HANDHELD BODY
+========================================= */
 
 .device {
   position: relative;
-  width: min(100%, 480px);
-  padding: 22px 22px 18px;
-  background: linear-gradient(135deg, var(--shell-light), var(--shell) 45%, #d0cec1);
+
+  width: min(100%, 420px);
+
+  max-height: calc(100dvh - 8px);
+
+  margin: auto;
+
+  padding: 12px 15px 13px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--shell-light),
+      var(--shell) 45%,
+      #d0cec1
+    );
+
   border: 1px solid #c4c2b6;
+
   border-radius: 38px 38px 52px 52px;
+
   box-shadow:
-    inset 5px 5px 10px #fff9,
+    inset 5px 5px 10px #ffffff99,
     inset -5px -6px 12px #aaa99d66,
     0 18px 35px #25292320,
     0 5px 0 #b9b7ab;
 }
 
+
+/* =========================================
+   2. TOP POWER AREA
+========================================= */
+
 .device-top {
-  height: 38px;
+  height: 27px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px 10px;
+
+  padding: 0 4px 5px;
 }
 
 .power {
   display: flex;
   align-items: center;
   gap: 9px;
+
   font-size: 10px;
   letter-spacing: 2px;
+
   color: #77766d;
 }
 
 .power-led {
   width: 9px;
   height: 9px;
+
   border-radius: 50%;
+
   background: #9c3329;
+
   box-shadow: 0 0 7px #c45b4b;
+
   transition: .2s;
 }
 
 .power-led.active {
   background: #d94b38;
-  box-shadow: 0 0 10px #e25b43, 0 0 18px #e25b4377;
+
+  box-shadow:
+    0 0 10px #e25b43,
+    0 0 18px #e25b4377;
 }
 
 .sound-button {
-  width: 42px;
-  height: 34px;
+  width: 35px;
+  height: 27px;
+
   border-radius: 10px;
-  background: linear-gradient(145deg, #e2e0d4, #c9c7bb);
-  box-shadow: inset 2px 2px 4px #fff8, inset -2px -2px 4px #aaa99d88;
+
+  background:
+    linear-gradient(
+      145deg,
+      #e2e0d4,
+      #c9c7bb
+    );
+
+  box-shadow:
+    inset 2px 2px 4px #ffffff88,
+    inset -2px -2px 4px #aaa99d88;
+
   font-size: 19px;
   color: #53564a;
 }
 
-.sound-button.muted { opacity: .48; }
+.sound-button.muted {
+  opacity: .48;
+}
 
-/* SCREEN */
+
+/* =========================================
+   3. SCREEN BEZEL
+========================================= */
 
 .screen-bezel {
-  padding: 11px;
-  background: linear-gradient(145deg, #34352e, #171a17 70%);
+  padding: 7px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #34352e,
+      #171a17 70%
+    );
+
   border: 2px solid #77766c;
-  border-radius: 18px 18px 23px 18px;
+
+  border-radius: 14px;
+
   box-shadow:
     inset 3px 3px 5px #ffffff20,
     inset -4px -4px 7px #0008,
@@ -123,281 +216,456 @@ button:disabled {
 
 .screen {
   position: relative;
+
   overflow: hidden;
-  padding: 12px 12px 9px;
+
+  min-height: 0;
+
+  padding: 8px 9px 6px;
+
   background: var(--screen);
+
   border: 3px solid #11180e;
+
   border-radius: 7px;
-  box-shadow: inset 0 0 22px #e6f78a55;
-  min-height: 480px;
-  transition: background .8s, color .8s;
+
+  color: var(--screen-dark);
+
+  box-shadow:
+    inset 0 0 22px #e6f78a55;
+
+  transition:
+    background .8s,
+    color .8s;
 }
+
+
+/* Scanline effect */
 
 .screen:after {
   content: "";
+
   pointer-events: none;
+
   position: absolute;
   inset: 0;
+
   z-index: 5;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    #253c170c 4px
-  );
+
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      #253c170c 4px
+    );
+
   mix-blend-mode: multiply;
 }
+
+
+/* Night mode */
 
 .screen.night {
   --screen: #344d43;
   --screen-dark: #d0df9a;
   --screen-mid: #92b47b;
   --screen-light: #e1edb6;
+
   background: #344d43;
   color: #e1edb6;
-  box-shadow: inset 0 0 35px #0b201c99;
+
+  box-shadow:
+    inset 0 0 35px #0b201c99;
 }
+
+
+/* =========================================
+   4. SCREEN HEADER
+========================================= */
 
 .screen-topline,
 .screen-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   color: var(--screen-dark);
-  font-size: 8px;
+
+  font-size: 7px;
   letter-spacing: 1px;
 }
 
 .screen-topline {
-  padding: 0 2px 8px;
+  padding: 0 2px 5px;
+
   border-bottom: 1px solid #34562d55;
 }
 
-/* HUD */
+
+/* =========================================
+   5. GAME HUD
+========================================= */
 
 .hud {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.15fr;
-  gap: 7px;
-  padding: 9px 1px 10px;
+
+  grid-template-columns:
+    1fr 1fr 1.15fr;
+
+  gap: 4px;
+
+  padding: 6px 1px;
 }
 
 .hud-cell {
   min-width: 0;
+
   display: flex;
   flex-direction: column;
-  gap: 5px;
+
+  gap: 3px;
+
   color: var(--screen-dark);
 }
 
 .hud-cell small {
-  font-size: 7px;
+  font-size: 6px;
   letter-spacing: .4px;
   opacity: .8;
 }
 
 .hud-cell strong {
-  font-size: 10px;
+  font-size: 8px;
   line-height: 1.5;
   white-space: nowrap;
 }
 
-.hud-status strong { font-size: 8px; }
+.hud-status strong {
+  font-size: 8px;
+}
+
+
+/* Progress bar */
 
 .progress-track {
   height: 5px;
+
   border: 1px solid var(--screen-dark);
+
   padding: 1px;
 }
 
 .progress-track i {
   display: block;
+
   height: 100%;
   width: 0;
+
   background: var(--screen-dark);
+
   transition: width .25s;
 }
 
-/* POND */
+
+/* =========================================
+   6. GAME POND
+========================================= */
 
 .pond {
   position: relative;
-  border: 2px solid var(--screen-dark);
-  background: #8fb43a;
+
   overflow: hidden;
-  box-shadow: inset 0 0 0 2px #d9e77b55;
+
+  border: 2px solid var(--screen-dark);
+
+  background: #8fb43a;
+
+  box-shadow:
+    inset 0 0 0 2px #d9e77b55;
 }
 
 .pond canvas {
   display: block;
+
   width: 100%;
-  height: 330px;
+
+  height: clamp(125px, 27dvh, 220px);
+
   touch-action: none;
+
   image-rendering: pixelated;
 }
 
-.screen.night .pond { background: #344d43; }
+.screen.night .pond {
+  background: #344d43;
+}
+
+
+/* =========================================
+   7. SCREEN FOOTER
+========================================= */
 
 .screen-footer {
-  padding-top: 8px;
-  font-size: 6px;
+  padding-top: 5px;
+
+  font-size: 5px;
   letter-spacing: 1px;
 }
 
 .pause-screen {
   position: absolute;
+
   right: 12px;
   top: 10px;
+
   z-index: 8;
+
   width: 27px;
   height: 24px;
-  background: transparent;
-  color: var(--screen-dark);
-  font-size: 14px;
+
   padding: 0;
+
+  background: transparent;
+
+  color: var(--screen-dark);
+
+  font-size: 14px;
 }
 
-.pause-screen:disabled { opacity: .22; }
+.pause-screen:disabled {
+  opacity: .22;
+}
 
-/* GAME OVERLAY */
+
+/* =========================================
+   8. GAME OVERLAY
+========================================= */
 
 .cover {
   position: absolute;
+
   z-index: 4;
+
   inset: 0;
+
   display: grid;
   place-items: center;
+
   padding: 12px;
+
   background: #1b301d9c;
+
   backdrop-filter: blur(1px);
 }
 
-.cover[hidden] { display: none; }
+.cover[hidden] {
+  display: none;
+}
 
 .card {
   width: min(100%, 270px);
+
   padding: 19px 15px 16px;
+
   text-align: center;
+
   background: #b9d34a;
+
   color: #244b24;
+
   border: 3px solid #244b24;
+
   box-shadow: 5px 5px 0 #172e20;
+
   border-radius: 2px;
+
   animation: card-in .35s steps(5) both;
 }
 
 .card-kicker {
   font-size: 6px;
   letter-spacing: 1px;
+
   margin-bottom: 15px;
 }
 
 .card h1 {
   font-size: clamp(19px, 5vw, 25px);
+
   line-height: 1.55;
+
   margin: 0 0 9px;
+
   letter-spacing: -1px;
 }
 
 .card p {
   font-family: var(--pixel);
+
   font-size: 8px;
+
   line-height: 2;
+
   margin: 0 0 13px;
 }
 
 .insert-hint {
   font-size: 7px;
   letter-spacing: 1px;
+
   margin: 8px 0 12px;
+
   animation: blink 1s steps(2) infinite;
 }
 
 .card button {
   padding: 11px 13px;
+
   background: #244b24;
+
   color: #d8e99a;
+
   border: 2px solid #172e20;
+
   font-size: 8px;
-  box-shadow: inset 2px 2px #ffffff30, 0 3px 0 #172e20;
+
+  box-shadow:
+    inset 2px 2px #ffffff30,
+    0 3px 0 #172e20;
 }
 
 .card button:active {
   transform: translateY(2px);
-  box-shadow: inset 2px 2px #0003;
+
+  box-shadow:
+    inset 2px 2px #0003;
 }
+
+
+/* Notification */
 
 .toast {
   position: absolute;
+
   z-index: 3;
+
   left: 50%;
   top: 42%;
+
   transform: translate(-50%, -50%);
+
   font-size: 9px;
+
   color: #f3f6bd;
+
   text-shadow: 2px 2px #19341d;
+
   pointer-events: none;
+
   opacity: 0;
+
   white-space: nowrap;
 }
 
-.toast.show { animation: toast-pop .85s steps(5) both; }
+.toast.show {
+  animation: toast-pop .85s steps(5) both;
+}
 
-/* DEVICE LABEL */
+
+/* =========================================
+   9. DEVICE BRANDING
+========================================= */
 
 .model-label {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 12px 4px 3px;
+
+  gap: 8px;
+
+  padding: 7px 3px 0;
 }
 
 .model-label strong {
   font-family: Arial, sans-serif;
-  font-size: 27px;
+
+  font-size: 21px;
+
   font-style: italic;
+
   letter-spacing: 2px;
 }
 
 .model-label span {
-  font-size: 7px;
+  font-size: 6px;
+
   letter-spacing: 2px;
+
   color: #858379;
 }
 
-/* D-PAD */
+
+/* =========================================
+   10. CLASSIC FIXED D-PAD
+========================================= */
 
 .controls {
   display: flex;
+
   justify-content: space-between;
   align-items: center;
-  padding: 16px 10px 8px;
+
+  padding: 7px 5px 3px;
 }
 
-.dpad-wrap { width: 48%; }
+.dpad-wrap {
+  width: 48%;
+}
 
 .dpad {
   position: relative;
-  width: 150px;
-  height: 150px;
+
+  width: 118px;
+  height: 118px;
+
   max-width: 100%;
+
   margin: auto;
+
   touch-action: none;
+
   user-select: none;
-  filter: drop-shadow(2px 4px 1px #aaa89d);
+
+  cursor: pointer;
+
+  filter:
+    drop-shadow(2px 4px 1px #aaa89d);
 }
+
+
+/* Fixed cross shape */
 
 .dpad:before,
 .dpad:after {
   content: "";
+
   position: absolute;
-  background: linear-gradient(90deg, #20211e, #34352f 48%, #1e201d);
+
+  background:
+    linear-gradient(
+      90deg,
+      #20211e,
+      #393a33 50%,
+      #20211e
+    );
+
   border: 1px solid #11130f;
 }
 
 .dpad:before {
   width: 37%;
   height: 100%;
+
   left: 31.5%;
   top: 0;
 }
@@ -405,322 +673,168 @@ button:disabled {
 .dpad:after {
   height: 37%;
   width: 100%;
+
   top: 31.5%;
   left: 0;
 }
 
-.dpad span { display: none; }
+
+/* Direction indicators */
+
+.dpad span {
+  display: block;
+
+  position: absolute;
+
+  z-index: 3;
+
+  color: #aaa99d;
+
+  font-size: 12px;
+
+  line-height: 1;
+
+  pointer-events: none;
+
+  text-align: center;
+}
+
+.dpad-up {
+  left: 50%;
+  top: 7%;
+
+  transform: translateX(-50%);
+}
+
+.dpad-up:after {
+  content: "▲";
+}
+
+.dpad-right {
+  right: 7%;
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+.dpad-right:after {
+  content: "▶";
+}
+
+.dpad-down {
+  left: 50%;
+  bottom: 7%;
+
+  transform: translateX(-50%);
+}
+
+.dpad-down:after {
+  content: "▼";
+}
+
+.dpad-left {
+  left: 7%;
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+.dpad-left:after {
+  content: "◀";
+}
+
+
+/* Fixed center — no joystick movement */
 
 .dpad-center {
   position: absolute;
+
   z-index: 2;
+
   left: 50%;
   top: 50%;
-  width: 35px;
-  height: 35px;
+
+  width: 32px;
+  height: 32px;
+
   transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #4b4c45, #20211e 65%);
-  border: 1px solid #111;
-  box-shadow: inset 1px 1px 3px #ffffff25;
+
+  border-radius: 0;
+
+  background:
+    linear-gradient(
+      145deg,
+      #34352f,
+      #20211e
+    );
+
+  border: 1px solid #11130f;
+
+  box-shadow: none;
+
   pointer-events: none;
 }
 
-/* A / B BUTTONS */
+
+/* D-pad press feedback */
+
+.dpad:active:before,
+.dpad:active:after {
+  filter: brightness(1.3);
+}
+
+
+/* =========================================
+   11. A / B ACTION BUTTONS
+========================================= */
 
 .action-wrap {
   position: relative;
+
   width: 48%;
-  height: 142px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  transform: rotate(-13deg);
-}
-
-.action-button {
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #44453e, #1d1e1b 75%);
-  color: #e7e4d8;
-  border: 2px solid #77766c;
-  box-shadow: inset 2px 2px 4px #ffffff30, 2px 5px 2px #aaa89d;
-  font-size: 19px;
-  text-shadow: 1px 2px #111;
-}
-
-.action-button:active {
-  transform: translateY(3px);
-  box-shadow: inset 2px 2px 5px #0008;
-}
-
-.button-b { margin-top: 27px; }
-.button-a { margin-bottom: 27px; }
-
-.button-caption {
-  position: absolute;
-  font-size: 6px;
-  letter-spacing: 1px;
-  color: #77766d;
-  transform: rotate(13deg);
-}
-
-.caption-b { left: 25px; bottom: 0; }
-.caption-a { right: 19px; top: 0; }
-
-/* SELECT / START */
-
-.utility-controls {
-  display: flex;
-  justify-content: center;
-  gap: 45px;
-  padding: 4px 0 12px;
-}
-
-.utility-controls button {
-  min-width: 86px;
-  padding: 9px 12px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #45463f, #252621);
-  color: #dedbd0;
-  border: 1px solid #77766c;
-  box-shadow: inset 1px 1px 3px #ffffff25, 0 3px 2px #aaa89d;
-  font-size: 7px;
-  letter-spacing: 1px;
-}
-
-.utility-controls button:active { transform: translateY(2px); }
-
-/* SPEAKER */
-
-.speaker {
-  position: absolute;
-  right: 34px;
-  bottom: 37px;
-  display: grid;
-  grid-template-columns: repeat(3, 6px);
-  gap: 7px;
-  transform: rotate(-18deg);
-}
-
-.speaker i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #aaa89c;
-  box-shadow: inset 1px 1px 2px #77766d;
-}
-
-.device-footer {
-  text-align: center;
-  font-size: 5px;
-  letter-spacing: 1px;
-  color: #99978c;
-  padding-top: 4px;
-}
-
-.device-footer span { padding: 0 4px; }
-
-/* ANIMATIONS */
-
-@keyframes blink {
-  50% { opacity: .25; }
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: scale(.94) translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes toast-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -35%) scale(.7);
-  }
-  20%, 75% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -65%) scale(1.1);
-  }
-}
-
-/* MOBILE */
-
-@media(max-width:390px) {
-  body { padding: 8px; }
-
-  .device {
-    padding: 15px 13px 14px;
-    border-radius: 27px 27px 38px 38px;
-  }
-
-  .screen {
-    min-height: 440px;
-    padding: 9px 8px 7px;
-  }
-
-  .pond canvas { height: 295px; }
-
-  .dpad {
-    width: 125px;
-    height: 125px;
-  }
-
-  .action-button {
-    width: 57px;
-    height: 57px;
-  }
-
-  .controls { padding: 12px 2px 6px; }
-  .speaker { right: 23px; bottom: 31px; }
-  .model-label strong { font-size: 23px; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,
-  *:before,
-  *:after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* =================================
-   COMPACT GAMEBOY — NO SCROLL
-================================= */
-
-html,
-body {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-}
-
-body {
-  min-height: 100svh;
-  min-height: 100dvh;
-  overflow: hidden;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.device {
-  width: min(100%, 420px);
-  max-height: calc(100dvh - 16px);
-  padding: 12px 15px 10px;
-  margin: auto;
-  overflow: hidden;
-}
-
-/* Top section */
-.device-top {
-  height: 27px;
-  padding-bottom: 5px;
-}
-
-.sound-button {
-  width: 35px;
-  height: 27px;
-}
-
-/* Screen */
-.screen-bezel {
-  padding: 7px;
-  border-radius: 12px;
-}
-
-.screen {
-  min-height: 0;
-  padding: 8px 9px 6px;
-}
-
-/* HUD */
-.screen-topline {
-  padding-bottom: 5px;
-  font-size: 7px;
-}
-
-.hud {
-  padding: 6px 1px;
-  gap: 4px;
-}
-
-.hud-cell {
-  gap: 3px;
-}
-
-.hud-cell small {
-  font-size: 6px;
-}
-
-.hud-cell strong {
-  font-size: 8px;
-}
-
-/* Main playable area */
-.pond canvas {
-  width: 100%;
-  height: clamp(125px, 27dvh, 220px);
-}
-
-/* Screen footer */
-.screen-footer {
-  padding-top: 5px;
-  font-size: 5px;
-}
-
-/* Device branding */
-.model-label {
-  padding: 7px 3px 0;
-  gap: 8px;
-}
-
-.model-label strong {
-  font-size: 21px;
-}
-
-.model-label span {
-  font-size: 6px;
-}
-
-/* Controls */
-.controls {
-  padding: 7px 5px 3px;
-}
-
-.dpad {
-  width: clamp(90px, 25vw, 115px);
-  height: clamp(90px, 25vw, 115px);
-}
-
-.dpad-center {
-  width: 29px;
-  height: 29px;
-}
-
-.action-wrap {
   height: 105px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
   gap: 12px;
+
+  transform: rotate(-13deg);
 }
 
 .action-button {
   width: 52px;
   height: 52px;
+
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      145deg,
+      #44453e,
+      #1d1e1b 75%
+    );
+
+  color: #e7e4d8;
+
+  border: 2px solid #77766c;
+
+  box-shadow:
+    inset 2px 2px 4px #ffffff30,
+    2px 5px 2px #aaa89d;
+
   font-size: 16px;
+
+  text-shadow: 1px 2px #111;
+}
+
+.action-button:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    inset 2px 2px 5px #0008;
 }
 
 .button-b {
@@ -731,63 +845,241 @@ body {
   margin-bottom: 20px;
 }
 
-/* Utility buttons */
+.button-caption {
+  position: absolute;
+
+  font-size: 6px;
+
+  letter-spacing: 1px;
+
+  color: #77766d;
+
+  transform: rotate(13deg);
+}
+
+.caption-b {
+  left: 25px;
+  bottom: 0;
+}
+
+.caption-a {
+  right: 19px;
+  top: 0;
+}
+
+
+/* =========================================
+   12. SELECT / START BUTTONS
+========================================= */
+
 .utility-controls {
-  padding: 3px 0 7px;
-  gap: 28px;
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 42px;
+
+  padding: 9px 0 12px;
 }
 
 .utility-controls button {
-  min-width: 76px;
-  padding: 7px 9px;
+  width: 108px;
+  min-width: 108px;
+
+  padding: 10px 12px;
+
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #45463f,
+      #252621
+    );
+
+  color: #dedbd0;
+
+  border: 1px solid #77766c;
+
+  box-shadow:
+    inset 1px 1px 3px #ffffff25,
+    0 3px 2px #aaa89d;
+
+  font-size: 8px;
+
+  letter-spacing: 1.2px;
 }
 
+.utility-controls button:active {
+  transform: translateY(2px);
+}
+
+
+/* =========================================
+   13. SPEAKER
+========================================= */
+
 .speaker {
+  position: absolute;
+
   right: 22px;
   bottom: 25px;
+
+  display: grid;
+
+  grid-template-columns: repeat(3, 6px);
+
+  gap: 7px;
+
   transform: scale(.75) rotate(-18deg);
 }
 
+.speaker i {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #aaa89c;
+
+  box-shadow:
+    inset 1px 1px 2px #77766d;
+}
+
+
+/* =========================================
+   14. DEVICE FOOTER
+========================================= */
+
 .device-footer {
+  text-align: center;
+
   font-size: 4px;
+
+  letter-spacing: 1px;
+
+  color: #99978c;
+
   padding-top: 2px;
 }
 
-/* Short screens */
-@media (max-height: 650px) {
-  .device {
-    padding-top: 7px;
-    padding-bottom: 6px;
+.device-footer span {
+  padding: 0 4px;
+}
+
+
+/* =========================================
+   15. ANIMATIONS
+========================================= */
+
+@keyframes blink {
+  50% {
+    opacity: .25;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+
+    transform:
+      scale(.94)
+      translateY(5px);
   }
 
-  .device-top {
-    height: 23px;
+  to {
+    opacity: 1;
+
+    transform:
+      scale(1)
+      translateY(0);
+  }
+}
+
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+
+    transform:
+      translate(-50%, -35%)
+      scale(.7);
+  }
+
+  20%,
+  75% {
+    opacity: 1;
+
+    transform:
+      translate(-50%, -50%)
+      scale(1);
+  }
+
+  100% {
+    opacity: 0;
+
+    transform:
+      translate(-50%, -65%)
+      scale(1.1);
+  }
+}
+
+
+/* =========================================
+   16. MEDIUM SCREENS
+========================================= */
+
+@media (max-height: 700px) {
+
+  .device {
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .pond canvas {
-    height: clamp(105px, 23dvh, 155px);
+    height: clamp(110px, 23dvh, 165px);
   }
 
   .controls {
-    padding-top: 4px;
+    padding-top: 5px;
   }
 
   .dpad {
-    width: 85px;
-    height: 85px;
+    width: 95px;
+    height: 95px;
+  }
+
+  .dpad-center {
+    width: 26px;
+    height: 26px;
   }
 
   .action-wrap {
-    height: 85px;
+    height: 88px;
   }
 
   .action-button {
-    width: 43px;
-    height: 43px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .button-b {
+    margin-top: 15px;
+  }
+
+  .button-a {
+    margin-bottom: 15px;
   }
 
   .utility-controls {
-    padding-bottom: 4px;
+    gap: 32px;
+    padding: 5px 0 7px;
+  }
+
+  .utility-controls button {
+    width: 100px;
+    min-width: 100px;
+    padding: 8px;
   }
 
   .model-label {
@@ -795,14 +1087,44 @@ body {
   }
 }
 
-/* Very short landscape screens */
-@media (max-height: 480px) {
+
+/* =========================================
+   17. SHORT SCREENS
+========================================= */
+
+@media (max-height: 560px) {
+
   .device {
     width: min(100%, 370px);
+    padding: 6px 12px;
+  }
+
+  .device-top {
+    height: 21px;
+  }
+
+  .screen {
+    padding: 6px 7px 5px;
+  }
+
+  .screen-topline {
+    padding-bottom: 4px;
+  }
+
+  .hud {
+    padding: 4px 1px;
   }
 
   .pond canvas {
-    height: 100px;
+    height: 105px;
+  }
+
+  .screen-footer {
+    padding-top: 4px;
+  }
+
+  .model-label strong {
+    font-size: 17px;
   }
 
   .controls {
@@ -814,11 +1136,153 @@ body {
     height: 72px;
   }
 
+  .dpad-center {
+    width: 21px;
+    height: 21px;
+  }
+
+  .dpad span {
+    font-size: 9px;
+  }
+
   .action-wrap {
     height: 72px;
   }
 
+  .action-button {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+
+  .button-b {
+    margin-top: 12px;
+  }
+
+  .button-a {
+    margin-bottom: 12px;
+  }
+
+  .utility-controls {
+    gap: 25px;
+    padding: 3px 0 5px;
+  }
+
+  .utility-controls button {
+    width: 90px;
+    min-width: 90px;
+    padding: 7px;
+    font-size: 7px;
+  }
+
+  .speaker {
+    display: none;
+  }
+
+  .device-footer {
+    font-size: 4px;
+  }
+}
+
+
+/* =========================================
+   18. MOBILE WIDTH
+========================================= */
+
+@media (max-width: 390px) {
+
+  body {
+    padding: 4px;
+  }
+
+  .device {
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .screen {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .dpad-wrap {
+    width: 45%;
+  }
+
+  .action-wrap {
+    width: 52%;
+  }
+
+  .utility-controls {
+    gap: 25px;
+  }
+
+  .utility-controls button {
+    width: 96px;
+    min-width: 96px;
+  }
+
   .model-label strong {
-    font-size: 17px;
+    font-size: 20px;
+  }
+}
+
+
+/* =========================================
+   19. VERY SMALL MOBILE
+========================================= */
+
+@media (max-width: 340px) {
+
+  .device {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .pond canvas {
+    height: clamp(110px, 23dvh, 180px);
+  }
+
+  .dpad {
+    width: 85px;
+    height: 85px;
+  }
+
+  .action-button {
+    width: 43px;
+    height: 43px;
+  }
+
+  .utility-controls {
+    gap: 18px;
+  }
+
+  .utility-controls button {
+    width: 90px;
+    min-width: 90px;
+    font-size: 7px;
+  }
+
+  .hud-cell strong {
+    font-size: 7px;
+  }
+}
+
+
+/* =========================================
+   20. REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *:before,
+  *:after {
+    animation-duration: .01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    scroll-behavior: auto !important;
   }
 }
