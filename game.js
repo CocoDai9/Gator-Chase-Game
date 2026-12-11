@@ -163,6 +163,7 @@ function toggleThemeSelector() {
     $('timerLabel').textContent = 'CHOOSE THEME';
     setToast('MOVE L/R TO CHANGE THEME');
     tone(520, .08);
+
   } else {
     $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
     setToast(`SET · ${currentTheme.name}`);
@@ -412,15 +413,14 @@ function setMode(next) {
 }
 
 /* START / RESTART */
-
 function startGame() {
-  // Exit theme selector before starting or restarting.
   themeSelecting = false;
   themeDirectionLock = 0;
 
   centerStick();
 
-  // Paused means resume; all other states mean new game.
+  // Only resume if paused.
+  // Otherwise START creates a new game.
   if (mode !== 'paused') {
     reset();
   }
@@ -1009,11 +1009,24 @@ $('start').addEventListener('click', startGame);
 /* FIX: START BUTTON ALSO WORKS IN THEME SELECTOR */
 
 $('startBtn').addEventListener('click', () => {
+  if (themeSelecting) {
+    themeSelecting = false;
+    themeDirectionLock = 0;
+
+    centerStick();
+
+    $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
+
+    setToast(`SET · ${currentTheme.name}`);
+    tone(760, .1);
+
+    return;
+  }
+
   if (
     mode === 'ready' ||
     mode === 'won' ||
-    mode === 'paused' ||
-    themeSelecting
+    mode === 'paused'
   ) {
     startGame();
   } else {
