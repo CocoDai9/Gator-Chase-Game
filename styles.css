@@ -1286,3 +1286,207 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* ANALOG JOYSTICK */
+
+/* Circular joystick base */
+#stick,
+.dpad {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex: none;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      #343a30 0 24%,
+      #252b24 25% 48%,
+      #1c211c 49% 100%
+    );
+
+  border: 3px solid #171c17;
+
+  box-shadow:
+    inset 3px 3px 7px #ffffff18,
+    inset -3px -3px 7px #0008,
+    2px 4px 2px #aaa89d;
+
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+/* Movable circular knob */
+#knob,
+.dpad-center {
+  position: absolute;
+
+  width: 43px;
+  height: 43px;
+
+  left: 50%;
+  top: 50%;
+
+  margin: -21.5px 0 0 -21.5px;
+
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      145deg,
+      #aebc8a,
+      #71845d
+    );
+
+  border: 3px solid #35432d;
+
+  box-shadow:
+    inset 3px 3px 4px #ffffff70,
+    inset -3px -3px 4px #3e5034,
+    2px 3px 3px #1118;
+
+  pointer-events: none;
+
+  transform: translate(0, 0);
+
+  transition: background .12s;
+}
+
+/* Hide old directional arrows */
+.dpad span {
+  display: none;
+}
+
+/* Joystick movement feedback */
+#stick:active,
+.dpad:active {
+  cursor: grabbing;
+}
+
+#stick:active #knob,
+.dpad:active .dpad-center {
+  background: #c1d49b;
+}
+
+
+/* SELECT / START — MOVE LOWER */
+
+.utility-controls {
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 42px;
+
+  margin-top: 12px;
+
+  padding-top: 12px;
+  padding-bottom: 10px;
+
+  z-index: 1;
+}
+
+.utility-controls button {
+  width: 108px;
+  min-width: 108px;
+
+  padding: 10px 12px;
+}
+
+/* Keep pause button visible */
+.pause-screen,
+#pause {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+/* Reserve space around screen controls */
+.screen-topline {
+  padding-right: 38px;
+}
+
+
+/* MOBILE ADJUSTMENTS */
+
+@media (max-height: 700px) {
+  #stick,
+  .dpad {
+    width: 88px;
+    height: 88px;
+  }
+
+  #knob,
+  .dpad-center {
+    width: 37px;
+    height: 37px;
+    margin: -18.5px 0 0 -18.5px;
+  }
+
+  .utility-controls {
+    margin-top: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 30px;
+  }
+}
+
+@media (max-height: 560px) {
+  #stick,
+  .dpad {
+    width: 72px;
+    height: 72px;
+  }
+
+  #knob,
+  .dpad-center {
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+  }
+
+  .utility-controls {
+    margin-top: 5px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+
+/* BACKGROUND */
+
+body {
+  background-color: #244b35;
+
+  background-image:
+    radial-gradient(
+      circle,
+      #6f9953 2px,
+      transparent 2.5px
+    );
+
+  background-size: 22px 22px;
+  background-position: 0 0;
+
+  background-attachment: fixed;
+}
+
+/* Optional subtle texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 45%,
+      rgba(10, 35, 24, 0.28) 100%
+    );
+}

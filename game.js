@@ -236,14 +236,14 @@ function reset() {
 }
 
 
-/* CONTROLLER */
+/* ANALOG JOYSTICK CONTROLLER */
 
 function centerStick() {
   stickPointer = null;
   stickX = 0;
   stickY = 0;
 
-  knob.style.transform = 'translate(-50%,-50%)';
+  knob.style.transform = 'translate(0px, 0px)';
 }
 
 
@@ -999,82 +999,57 @@ canvas.addEventListener('pointercancel', () => {
 });
 
 
-/* D-PAD MOVEMENT */
-
-const directions = [
-  'ArrowUp',
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight'
-];
-
-function centerStick() {
-  stickPointer = null;
-
-  stickX = 0;
-  stickY = 0;
-
-  directions.forEach(key => keys.delete(key));
-
-  // The center of the D-pad stays fixed.
-  knob.style.transform = 'translate(-50%, -50%)';
-}
+/* ANALOG JOYSTICK MOVEMENT */
 
 function moveStick(e) {
   if (e.pointerId !== stickPointer) return;
 
   const rect = stick.getBoundingClientRect();
 
-  const x =
-    (e.clientX - rect.left - rect.width / 2) /
-    (rect.width / 2);
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
 
-  const y =
-    (e.clientY - rect.top - rect.height / 2) /
-    (rect.height / 2);
+  let dx = e.clientX - rect.left - centerX;
+  let dy = e.clientY - rect.top - centerY;
 
-  const deadZone = 0.18;
+  // Limit knob movement inside the circular base.
+  const maxDistance = rect.width * 0.30;
+  const distance = Math.hypot(dx, dy);
 
-  directions.forEach(key => keys.delete(key));
-
-  // Horizontal direction
-  if (Math.abs(x) > deadZone) {
-    keys.add(x > 0 ? 'ArrowRight' : 'ArrowLeft');
+  if (distance > maxDistance) {
+    dx = (dx / distance) * maxDistance;
+    dy = (dy / distance) * maxDistance;
   }
 
-  // Vertical direction
-  if (Math.abs(y) > deadZone) {
-    keys.add(y > 0 ? 'ArrowDown' : 'ArrowUp');
-  }
+  // Normalized movement from -1 to 1.
+  stickX = dx / maxDistance;
+  stickY = dy / maxDistance;
 
-  // No moving joystick knob.
-  knob.style.transform = 'translate(-50%, -50%)';
+  // Move the physical joystick knob.
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
 stick.addEventListener('pointerdown', e => {
   if (mode !== 'play' || stickPointer !== null) return;
 
+  // Give joystick input priority over canvas tap-to-move.
   target = null;
   stickPointer = e.pointerId;
 
   stick.setPointerCapture(e.pointerId);
-
   moveStick(e);
 });
 
 stick.addEventListener('pointermove', moveStick);
 
-[
-  'pointerup',
-  'pointercancel',
-  'lostpointercapture'
-].forEach(eventName => {
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName => {
   stick.addEventListener(eventName, e => {
     if (e.pointerId === stickPointer) {
       centerStick();
     }
   });
 });
+
 
 /* BUTTONS */
 
