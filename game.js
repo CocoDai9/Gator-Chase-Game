@@ -22,117 +22,72 @@ const palette = {
 const themes = [
   {
     name: 'SWAMP',
-    page: '#244b35',
-    dot: '#6f9953',
-    shell: '#d8d5c8',
-    shellLight: '#eeecdf',
+    page: '#244b35', dot: '#6f9953',
+    shell: '#d8d5c8', shellLight: '#eeecdf',
     shellShadow: '#aaa99d',
-    screen: '#a8c51c',
-    screenDark: '#244b24',
-    screenMid: '#547a32',
-    screenLight: '#d5e66a',
-    screenNight: '#344d43',
-    waterDay: '#91b33e',
-    waterNight: '#263f39',
-    waterDetail: '#b5d35c',
-    waterReed: '#527c35',
-    waterEdge: '#d6e77a',
-    outline: '#244b24',
-    deep: '#315d2b',
-    mid: '#5d8b35',
-    light: '#b8d75a',
+    screen: '#a8c51c', screenDark: '#244b24',
+    screenMid: '#547a32', screenLight: '#d5e66a',
+    screenNight: '#344d43', waterDay: '#91b33e',
+    waterNight: '#263f39', waterDetail: '#b5d35c',
+    waterReed: '#527c35', waterEdge: '#d6e77a',
+    outline: '#244b24', deep: '#315d2b',
+    mid: '#5d8b35', light: '#b8d75a',
     cream: '#e4ef9b'
   },
   {
     name: 'OCEAN',
-    page: '#183e55',
-    dot: '#4d91a8',
-    shell: '#c8d8d9',
-    shellLight: '#e8f0ed',
+    page: '#183e55', dot: '#4d91a8',
+    shell: '#c8d8d9', shellLight: '#e8f0ed',
     shellShadow: '#91a9ad',
-    screen: '#8fc9c4',
-    screenDark: '#174d59',
-    screenMid: '#397e83',
-    screenLight: '#d2f0d8',
-    screenNight: '#183f50',
-    waterDay: '#438e9a',
-    waterNight: '#183f50',
-    waterDetail: '#82c5c5',
-    waterReed: '#397a70',
-    waterEdge: '#c2ece0',
-    outline: '#174d59',
-    deep: '#286879',
-    mid: '#4c9b9a',
-    light: '#a8d9bf',
+    screen: '#8fc9c4', screenDark: '#174d59',
+    screenMid: '#397e83', screenLight: '#d2f0d8',
+    screenNight: '#183f50', waterDay: '#438e9a',
+    waterNight: '#183f50', waterDetail: '#82c5c5',
+    waterReed: '#397a70', waterEdge: '#c2ece0',
+    outline: '#174d59', deep: '#286879',
+    mid: '#4c9b9a', light: '#a8d9bf',
     cream: '#e0f1ce'
   },
   {
     name: 'SUNSET',
-    page: '#633d36',
-    dot: '#d58a5c',
-    shell: '#e2cbb7',
-    shellLight: '#f5e5d2',
+    page: '#633d36', dot: '#d58a5c',
+    shell: '#e2cbb7', shellLight: '#f5e5d2',
     shellShadow: '#b99a84',
-    screen: '#e7a85e',
-    screenDark: '#633b2c',
-    screenMid: '#a75c3c',
-    screenLight: '#ffe0a0',
-    screenNight: '#563b45',
-    waterDay: '#c97848',
-    waterNight: '#563b45',
-    waterDetail: '#f0b66d',
-    waterReed: '#8c583e',
-    waterEdge: '#ffda91',
-    outline: '#633b2c',
-    deep: '#8b4b34',
-    mid: '#c47745',
-    light: '#f0b66d',
+    screen: '#e7a85e', screenDark: '#633b2c',
+    screenMid: '#a75c3c', screenLight: '#ffe0a0',
+    screenNight: '#563b45', waterDay: '#c97848',
+    waterNight: '#563b45', waterDetail: '#f0b66d',
+    waterReed: '#8c583e', waterEdge: '#ffda91',
+    outline: '#633b2c', deep: '#8b4b34',
+    mid: '#c47745', light: '#f0b66d',
     cream: '#ffe2a3'
   },
   {
     name: 'LAVENDER',
-    page: '#40365e',
-    dot: '#9585c6',
-    shell: '#d4cde3',
-    shellLight: '#eee9f5',
+    page: '#40365e', dot: '#9585c6',
+    shell: '#d4cde3', shellLight: '#eee9f5',
     shellShadow: '#aaa0c2',
-    screen: '#b9a8df',
-    screenDark: '#40345f',
-    screenMid: '#7563a3',
-    screenLight: '#eee2ff',
-    screenNight: '#302c4d',
-    waterDay: '#8174b5',
-    waterNight: '#302c4d',
-    waterDetail: '#b9a8df',
-    waterReed: '#62568e',
-    waterEdge: '#e5d5ff',
-    outline: '#40345f',
-    deep: '#594b83',
-    mid: '#8979ba',
-    light: '#c2b1e8',
+    screen: '#b9a8df', screenDark: '#40345f',
+    screenMid: '#7563a3', screenLight: '#eee2ff',
+    screenNight: '#302c4d', waterDay: '#8174b5',
+    waterNight: '#302c4d', waterDetail: '#b9a8df',
+    waterReed: '#62568e', waterEdge: '#e5d5ff',
+    outline: '#40345f', deep: '#594b83',
+    mid: '#8979ba', light: '#c2b1e8',
     cream: '#f0e5ff'
   },
   {
     name: 'BERRY',
-    page: '#583746',
-    dot: '#c47d91',
-    shell: '#e0cbd0',
-    shellLight: '#f5e8e8',
+    page: '#583746', dot: '#c47d91',
+    shell: '#e0cbd0', shellLight: '#f5e8e8',
     shellShadow: '#b99ba4',
-    screen: '#e2a0a6',
-    screenDark: '#623746',
-    screenMid: '#a75b70',
-    screenLight: '#ffe0cf',
-    screenNight: '#4b3045',
-    waterDay: '#b96f7e',
-    waterNight: '#4b3045',
-    waterDetail: '#e6a3a5',
-    waterReed: '#8f5368',
-    waterEdge: '#ffd2c4',
-    outline: '#623746',
-    deep: '#81465b',
-    mid: '#bd7181',
-    light: '#e5a2a6',
+    screen: '#e2a0a6', screenDark: '#623746',
+    screenMid: '#a75b70', screenLight: '#ffe0cf',
+    screenNight: '#4b3045', waterDay: '#b96f7e',
+    waterNight: '#4b3045', waterDetail: '#e6a3a5',
+    waterReed: '#8f5368', waterEdge: '#ffd2c4',
+    outline: '#623746', deep: '#81465b',
+    mid: '#bd7181', light: '#e5a2a6',
     cream: '#ffe0cf'
   }
 ];
@@ -201,22 +156,16 @@ function stepTheme(direction) {
 function toggleThemeSelector() {
   themeSelecting = !themeSelecting;
   themeDirectionLock = 0;
+
   centerStick();
 
   if (themeSelecting) {
     $('timerLabel').textContent = 'CHOOSE THEME';
-
-    setToast(
-      `MOVE L/R TO CHANGE THEME`
-    );
-
+    setToast('MOVE L/R TO CHANGE THEME');
     tone(520, .08);
-
   } else {
     $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
-
     setToast(`SET · ${currentTheme.name}`);
-
     tone(760, .1);
   }
 }
@@ -262,7 +211,6 @@ const stick = $('stick');
 const knob = $('knob');
 const music = $('backgroundMusic');
 
-
 /* AUDIO SYSTEM */
 
 function tone(freq = 440, duration = .08, type = 'square', volume = .035) {
@@ -277,17 +225,8 @@ function tone(freq = 440, duration = .08, type = 'square', volume = .035) {
     const gain = audioContext.createGain();
 
     osc.type = type;
-
-    osc.frequency.setValueAtTime(
-      freq,
-      audioContext.currentTime
-    );
-
-    gain.gain.setValueAtTime(
-      volume,
-      audioContext.currentTime
-    );
-
+    osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+    gain.gain.setValueAtTime(volume, audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
       .001,
       audioContext.currentTime + duration
@@ -298,67 +237,51 @@ function tone(freq = 440, duration = .08, type = 'square', volume = .035) {
 
     osc.start();
     osc.stop(audioContext.currentTime + duration);
-
   } catch (e) {}
 }
 
 function sfx(name) {
-
   if (name === 'start') {
     tone(440, .07);
     setTimeout(() => tone(660, .1), 75);
-
   } else if (name === 'catch') {
     tone(660, .06);
     setTimeout(() => tone(880, .08), 55);
     setTimeout(() => tone(1100, .12), 110);
-
   } else if (name === 'miss') {
     tone(150, .13, 'triangle');
-
   } else if (name === 'pause') {
     tone(330, .08);
-
   } else if (name === 'win') {
     [523, 659, 784, 1047].forEach((n, i) => {
       setTimeout(() => tone(n, .16), i * 115);
     });
-
   } else if (name === 'night') {
     tone(220, .35, 'sine', .025);
-
   } else if (name === 'splash') {
     tone(290, .07, 'triangle', .02);
   }
 }
 
-
 /* HUD */
 
 function setToast(text) {
   const el = $('toast');
-
   el.textContent = text;
   el.classList.remove('show');
-
   void el.offsetWidth;
-
   el.classList.add('show');
 }
 
 function syncHud() {
   $('score').textContent = String(score).padStart(5, '0');
-
   $('caught').textContent =
     String(caught).padStart(2, '0') + ' / 20';
-
   $('progressFill').style.width =
     (caught / GOAL * 100) + '%';
-
   $('screenLevel').textContent =
     'LV ' + String(Math.floor(caught / 5) + 1).padStart(2, '0');
 }
-
 
 /* DAY / NIGHT SYSTEM */
 
@@ -370,34 +293,24 @@ function syncLights() {
   if (next !== dark) {
     dark = next;
     ripples = [];
-
     sfx('night');
-
     setToast(dark ? 'NIGHT FALLS' : 'SUNRISE!');
-
     $('screen').classList.toggle('night', dark);
-
     $('timerLabel').textContent =
       dark ? 'BLACKOUT' : 'DAYLIGHT';
   }
 
-  const left = Math.ceil(
-    dark ? cycle - t : 12 - t
-  );
+  const left = Math.ceil(dark ? cycle - t : 12 - t);
 
   $('end').textContent =
     (dark ? 'NIGHT · ' : 'DAY · ') + left + 's';
 }
 
-
 /* SWIMMERS */
 
 function makeSwimmer(x, y, i) {
   return {
-    x,
-    y,
-    tx: x,
-    ty: y,
+    x, y, tx: x, ty: y,
     wait: (i % 4) * .12,
     color: swimmerColors[i % swimmerColors.length],
     speed: 45 + Math.max(0, i - 7) * 3.5,
@@ -405,10 +318,12 @@ function makeSwimmer(x, y, i) {
   };
 }
 
-
 /* RESET GAME */
 
 function reset() {
+  themeSelecting = false;
+  themeDirectionLock = 0;
+
   chain = Array.from({ length: 4 }, (_, i) => ({
     x: 178 - i * 12,
     y: 164
@@ -423,7 +338,6 @@ function reset() {
   particles = [];
   flash = 0;
   target = null;
-
   keys.clear();
 
   swimmers = startSpots.map(([x, y], i) =>
@@ -441,17 +355,17 @@ function reset() {
   centerStick();
 }
 
-
-/* ANALOG JOYSTICK CONTROLLER */
+/* ANALOG JOYSTICK */
 
 function centerStick() {
   stickPointer = null;
   stickX = 0;
   stickY = 0;
 
-  knob.style.transform = 'translate(0px, 0px)';
+  if (knob) {
+    knob.style.transform = 'translate(0px, 0px)';
+  }
 }
-
 
 /* GAME STATES */
 
@@ -459,7 +373,6 @@ function setMode(next) {
   mode = next;
 
   const cover = $('cover');
-
   cover.hidden = next === 'play';
 
   $('pause').disabled = next !== 'play';
@@ -471,50 +384,43 @@ function setMode(next) {
   );
 
   centerStick();
-
   target = null;
   keys.clear();
 
   if (next === 'paused') {
     $('title').innerHTML = 'GAME<br>PAUSED';
-
     $('info').textContent =
       'Take a breath. The swamp will wait for you.';
-
     $('start').textContent = 'RESUME';
   }
 
   if (next === 'won') {
     $('title').innerHTML = 'YOU DID<br>IT!';
-
     $('info').textContent =
       'All 20 swimmers caught in ' +
       Math.ceil(elapsed) +
       ' seconds. King of the swamp!';
-
     $('start').textContent = 'PLAY AGAIN';
-
-    setToast('SWAMP CHAMPION!');
-    sfx('win');
   }
 
   if (next === 'ready') {
     $('title').innerHTML = 'GATOR<br>CHASE';
-
     $('info').textContent =
       'A little swamp. Twenty slippery swimmers. One hungry gator.';
-
     $('start').textContent = 'START GAME';
   }
 }
 
+/* START / RESTART */
+
 function startGame() {
-  // Always exit theme selection before starting or restarting.
+  // Exit theme selector before starting or restarting.
   themeSelecting = false;
   themeDirectionLock = 0;
 
   centerStick();
 
+  // Paused means resume; all other states mean new game.
   if (mode !== 'paused') {
     reset();
   }
@@ -525,10 +431,12 @@ function startGame() {
 
   sfx('start');
 
-  if (soundOn && music.paused) {
+  if (soundOn && music && music.paused) {
     music.play().catch(() => {});
   }
 }
+
+/* PAUSE / RESUME */
 
 function pauseGame() {
   if (mode === 'play') {
@@ -550,21 +458,14 @@ function pauseGame() {
 /* PARTICLE EFFECTS */
 
 function addBurst(x, y, success) {
-
-  for (
-    let i = 0;
-    i < (success ? 18 : 7);
-    i++
-  ) {
+  for (let i = 0; i < (success ? 18 : 7); i++) {
     const a = Math.random() * Math.PI * 2;
-
     const v = success
       ? 35 + Math.random() * 95
       : 18 + Math.random() * 35;
 
     particles.push({
-      x,
-      y,
+      x, y,
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v,
       life: .45 + Math.random() * .45,
@@ -575,11 +476,10 @@ function addBurst(x, y, success) {
   }
 }
 
-
 /* CATCH MECHANIC */
 
 function catchTarget() {
-  if (mode !== 'play' || flash > 0) return;
+  if (mode !== 'play' || themeSelecting || flash > 0) return;
 
   const tip = chain[0];
 
@@ -587,10 +487,7 @@ function catchTarget() {
   let range = 34;
 
   for (const s of swimmers) {
-    const d = Math.hypot(
-      s.x - tip.x,
-      s.y - tip.y
-    );
+    const d = Math.hypot(s.x - tip.x, s.y - tip.y);
 
     if (d < range) {
       nearest = s;
@@ -599,7 +496,6 @@ function catchTarget() {
   }
 
   flash = .25;
-
   addBurst(tip.x, tip.y, !!nearest);
 
   if (!nearest) {
@@ -631,7 +527,6 @@ function catchTarget() {
   }
 }
 
-
 /* SPAWN NEW SWIMMERS */
 
 function replenish() {
@@ -639,9 +534,7 @@ function replenish() {
     entrants >= GOAL + 1 ||
     swimmers.length >= 8 ||
     elapsed < nextEntry
-  ) {
-    return;
-  }
+  ) return;
 
   const head = chain[0];
 
@@ -663,23 +556,15 @@ function replenish() {
   const [x, y] =
     spots[Math.floor(Math.random() * spots.length)];
 
-  swimmers.push(
-    makeSwimmer(x, y, entrants++)
-  );
+  swimmers.push(makeSwimmer(x, y, entrants++));
 
   if (dark) {
-    ripples.push({
-      x,
-      y,
-      age: 0
-    });
+    ripples.push({ x, y, age: 0 });
   }
 
   nextEntry = elapsed + 1.4;
-
   sfx('splash');
 }
-
 
 /* GAME UPDATE */
 
@@ -687,7 +572,6 @@ function tick(dt) {
   if (mode !== 'play' || themeSelecting) return;
 
   elapsed += dt;
-
   syncLights();
 
   flash = Math.max(0, flash - dt);
@@ -707,7 +591,6 @@ function tick(dt) {
   if (stickPointer !== null) {
     dx = stickX;
     dy = stickY;
-
     speed *= Math.hypot(dx, dy);
 
   } else if (!dx && !dy && target) {
@@ -723,15 +606,8 @@ function tick(dt) {
   const len = Math.hypot(dx, dy);
 
   if (len > .02) {
-    tip.x = Math.max(
-      15,
-      Math.min(W - 15, tip.x + dx / len * speed * dt)
-    );
-
-    tip.y = Math.max(
-      15,
-      Math.min(H - 15, tip.y + dy / len * speed * dt)
-    );
+    tip.x = Math.max(15, Math.min(W - 15, tip.x + dx / len * speed * dt));
+    tip.y = Math.max(15, Math.min(H - 15, tip.y + dy / len * speed * dt));
   }
 
   /* GATOR BODY FOLLOW */
@@ -740,10 +616,7 @@ function tick(dt) {
     const p = chain[i - 1];
     const q = chain[i];
 
-    const d = Math.hypot(
-      p.x - q.x,
-      p.y - q.y
-    );
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
 
     if (d > 12) {
       q.x = p.x + (q.x - p.x) * 12 / d;
@@ -762,28 +635,19 @@ function tick(dt) {
 
     if (d > .5) {
       const step = Math.min(d, dt * s.speed);
-
       s.x += x / d * step;
       s.y += y / d * step;
 
     } else if ((s.wait -= dt) <= 0) {
-
       const choices = [
-        [28, 0],
-        [-28, 0],
-        [0, 28],
-        [0, -28]
-      ]
-        .map(([a, b]) => ({
-          x: s.x + a,
-          y: s.y + b
-        }))
-        .filter(p =>
-          p.x > 15 &&
-          p.x < W - 15 &&
-          p.y > 15 &&
-          p.y < H - 15
-        );
+        [28, 0], [-28, 0], [0, 28], [0, -28]
+      ].map(([a, b]) => ({
+        x: s.x + a,
+        y: s.y + b
+      })).filter(p =>
+        p.x > 15 && p.x < W - 15 &&
+        p.y > 15 && p.y < H - 15
+      );
 
       choices.sort((a, b) =>
         Math.hypot(b.x - tip.x, b.y - tip.y) -
@@ -791,18 +655,12 @@ function tick(dt) {
       );
 
       const p = choices[
-        Math.floor(
-          Math.random() * Math.min(choices.length, 3)
-        )
+        Math.floor(Math.random() * Math.min(choices.length, 3))
       ];
 
       if (p) {
         if (dark) {
-          ripples.push({
-            x: s.x,
-            y: s.y,
-            age: 0
-          });
+          ripples.push({ x: s.x, y: s.y, age: 0 });
         }
 
         s.tx = p.x;
@@ -815,13 +673,8 @@ function tick(dt) {
 
   replenish();
 
-  /* RIPPLE ANIMATION */
-
   ripples.forEach(r => r.age += dt);
-
   ripples = ripples.filter(r => r.age < 1.2);
-
-  /* PARTICLE ANIMATION */
 
   particles.forEach(p => {
     p.x += p.vx * dt;
@@ -833,24 +686,17 @@ function tick(dt) {
   particles = particles.filter(p => p.life > 0);
 }
 
-
 /* PIXEL SPRITES */
 
 function pixelSprite(rows, x, y, scale, colors) {
-  const left = Math.round(
-    x - rows[0].length * scale / 2
-  );
-
-  const top = Math.round(
-    y - rows.length * scale / 2
-  );
+  const left = Math.round(x - rows[0].length * scale / 2);
+  const top = Math.round(y - rows.length * scale / 2);
 
   rows.forEach((row, yy) => {
     [...row].forEach((ch, xx) => {
       if (ch === '.') return;
 
       ctx.fillStyle = colors[ch] || palette.deep;
-
       ctx.fillRect(
         left + xx * scale,
         top + yy * scale,
@@ -883,7 +729,6 @@ const swimmer = [
   'oo....oo'
 ];
 
-
 /* WATER ENVIRONMENT */
 
 function drawWater() {
@@ -895,8 +740,7 @@ function drawWater() {
 
   for (let y = 10; y < H; y += 22) {
     for (let x = 8; x < W; x += 29) {
-      const drift =
-        Math.sin(elapsed * .8 + y * .04 + x) * 3;
+      const drift = Math.sin(elapsed * .8 + y * .04 + x) * 3;
 
       ctx.fillStyle = dark
         ? currentTheme.waterNight
@@ -908,15 +752,10 @@ function drawWater() {
   }
 
   for (const [x, y] of [
-    [18,34],
-    [326,48],
-    [28,286],
-    [328,278],
-    [80,20],
-    [274,306]
+    [18,34], [326,48], [28,286],
+    [328,278], [80,20], [274,306]
   ]) {
     ctx.fillStyle = currentTheme.waterReed;
-
     ctx.fillRect(x, y, 5, 3);
     ctx.fillRect(x + 3, y - 3, 5, 3);
     ctx.fillRect(x + 6, y, 4, 3);
@@ -930,41 +769,28 @@ function drawWater() {
 /* RENDER GAME */
 
 function draw() {
-  if (
-    canvas.width !== W ||
-    canvas.height !== H
-  ) {
+  if (canvas.width !== W || canvas.height !== H) {
     canvas.width = W;
     canvas.height = H;
   }
 
   ctx.imageSmoothingEnabled = false;
-
   drawWater();
-
-  /* Fireflies and ambient particles */
 
   for (let i = 0; i < 12; i++) {
     const x = (
-      i * 71 +
-      Math.sin(elapsed * .55 + i * 2) * 17 +
-      W
+      i * 71 + Math.sin(elapsed * .55 + i * 2) * 17 + W
     ) % W;
 
     const y = (
-      i * 43 +
-      Math.cos(elapsed * .4 + i) * 13 +
-      H
+      i * 43 + Math.cos(elapsed * .4 + i) * 13 + H
     ) % H;
 
     if (dark) {
       ctx.fillStyle =
-        `rgba(218,238,132,${
-          .25 + .45 * (
-            .5 + .5 * Math.sin(elapsed * 3 + i)
-          )
-        })`;
-
+        `rgba(218,238,132,${.25 + .45 * (
+          .5 + .5 * Math.sin(elapsed * 3 + i)
+        )})`;
       ctx.fillRect(x, y, 2, 2);
 
     } else if (i % 3 === 0) {
@@ -973,15 +799,9 @@ function draw() {
     }
   }
 
-  /* Water ripples */
-
   for (const r of ripples) {
     const radius = 5 + r.age * 24;
-
-    const alpha = Math.max(
-      0,
-      1 - r.age / 1.2
-    );
+    const alpha = Math.max(0, 1 - r.age / 1.2);
 
     ctx.strokeStyle = dark
       ? `rgba(203,229,144,${alpha * .8})`
@@ -990,185 +810,93 @@ function draw() {
     ctx.lineWidth = 1.5;
 
     ctx.beginPath();
-
-    ctx.ellipse(
-      r.x,
-      r.y,
-      radius,
-      radius * .48,
-      0,
-      0,
-      Math.PI * 2
-    );
-
+    ctx.ellipse(r.x, r.y, radius, radius * .48, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.beginPath();
-
-    ctx.ellipse(
-      r.x,
-      r.y,
-      radius * .55,
-      radius * .27,
-      0,
-      0,
-      Math.PI * 2
-    );
-
+    ctx.ellipse(r.x, r.y, radius * .55, radius * .27, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-
-  /* Swimmers */
 
   for (const s of swimmers) {
     if (
       dark &&
-      Math.hypot(
-        s.x - chain[0].x,
-        s.y - chain[0].y
-      ) > 30
-    ) {
-      continue;
-    }
+      Math.hypot(s.x - chain[0].x, s.y - chain[0].y) > 30
+    ) continue;
 
     const bob = Math.sin(s.phase) * 1.5;
 
-    pixelSprite(
-      swimmer,
-      s.x,
-      s.y + bob,
-      3,
-      {
-        c: s.color,
-        s: '#e7d69a',
-        b: '#203a2a',
-        o: palette.deep,
-        w: '#dbe99b'
-      }
-    );
+    pixelSprite(swimmer, s.x, s.y + bob, 3, {
+      c: s.color,
+      s: '#e7d69a',
+      b: '#203a2a',
+      o: palette.deep,
+      w: '#dbe99b'
+    });
   }
-
-  /* Catch range */
 
   const tip = chain[0];
 
-  ctx.strokeStyle = dark
-    ? '#dbe99b'
-    : '#e8ed9b';
-
+  ctx.strokeStyle = dark ? '#dbe99b' : '#e8ed9b';
   ctx.setLineDash([2, 4]);
   ctx.lineWidth = 1.5;
-
   ctx.beginPath();
   ctx.arc(tip.x, tip.y, 34, 0, Math.PI * 2);
   ctx.stroke();
-
   ctx.setLineDash([]);
 
-  /* Gator body */
-
-  for (
-    let i = chain.length - 1;
-    i >= 0;
-    i--
-  ) {
+  for (let i = chain.length - 1; i >= 0; i--) {
     const p = chain[i];
 
-    const q =
-      chain[i + 1] ||
-      chain[i - 1] ||
-      { x: p.x - 1, y: p.y };
+    const q = chain[i + 1] || chain[i - 1] || {
+      x: p.x - 1,
+      y: p.y
+    };
 
     ctx.save();
-
-    ctx.translate(
-      Math.round(p.x),
-      Math.round(p.y)
-    );
+    ctx.translate(Math.round(p.x), Math.round(p.y));
 
     ctx.rotate(
       Math.round(
-        Math.atan2(
-          p.y - q.y,
-          p.x - q.x
-        ) / (Math.PI / 2)
+        Math.atan2(p.y - q.y, p.x - q.x) / (Math.PI / 2)
       ) * Math.PI / 2
     );
 
     const body = i === chain.length - 1
-      ? [
-          '..oo..',
-          '.oggo.',
-          'ogllgo',
-          '.oggo.',
-          '..oo..'
-        ]
-      : [
-          '.oooo.',
-          'ogllgo',
-          'oggggo',
-          'ogllgo',
-          '.oooo.'
-        ];
+      ? ['..oo..', '.oggo.', 'ogllgo', '.oggo.', '..oo..']
+      : ['.oooo.', 'ogllgo', 'oggggo', 'ogllgo', '.oooo.'];
 
-    pixelSprite(
-      i === 0 ? gator : body,
-      0,
-      0,
-      3,
-      {
-        o: palette.outline,
-        g: palette.mid,
-        l: palette.light,
-        e: palette.cream,
-        b: palette.deep
-      }
-    );
+    pixelSprite(i === 0 ? gator : body, 0, 0, 3, {
+      o: palette.outline,
+      g: palette.mid,
+      l: palette.light,
+      e: palette.cream,
+      b: palette.deep
+    });
 
     ctx.restore();
   }
 
-  /* Catch particles */
-
   for (const p of particles) {
-    ctx.globalAlpha = Math.max(
-      0,
-      p.life / p.max
-    );
-
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
     ctx.fillStyle = p.color;
-
-    ctx.fillRect(
-      p.x,
-      p.y,
-      p.size,
-      p.size
-    );
+    ctx.fillRect(p.x, p.y, p.size, p.size);
   }
 
   ctx.globalAlpha = 1;
 
-  /* Screen flash */
-
   if (flash > 0) {
     ctx.fillStyle = '#f0f5b4';
     ctx.globalAlpha = flash * 1.5;
-
     ctx.fillRect(0, 0, W, H);
-
     ctx.globalAlpha = 1;
   }
 }
 
-
 /* ANIMATION LOOP */
 
 function frame(t) {
-  const dt = Math.min(
-    .04,
-    (t - last) / 1000 || 0
-  );
-
+  const dt = Math.min(.04, (t - last) / 1000 || 0);
   last = t;
 
   tick(dt);
@@ -1176,7 +904,6 @@ function frame(t) {
 
   requestAnimationFrame(frame);
 }
-
 
 /* POINTER MOVEMENT */
 
@@ -1190,7 +917,7 @@ function aim(e) {
 }
 
 canvas.addEventListener('pointerdown', e => {
-  if (mode === 'play') {
+  if (mode === 'play' && !themeSelecting) {
     canvas.setPointerCapture(e.pointerId);
     aim(e);
   }
@@ -1210,29 +937,24 @@ canvas.addEventListener('pointercancel', () => {
   target = null;
 });
 
-
-/* ANALOG JOYSTICK MOVEMENT */
-
-
 /* ANALOG JOYSTICK MOVEMENT */
 
 function moveStick(e) {
   if (e.pointerId !== stickPointer) return;
 
   const rect = stick.getBoundingClientRect();
-
   const centerX = rect.width / 2;
   const centerY = rect.height / 2;
 
   let dx = e.clientX - rect.left - centerX;
   let dy = e.clientY - rect.top - centerY;
 
-  const maxDistance = rect.width * 0.30;
+  const maxDistance = rect.width * .30;
   const distance = Math.hypot(dx, dy);
 
   if (distance > maxDistance) {
-    dx = (dx / distance) * maxDistance;
-    dy = (dy / distance) * maxDistance;
+    dx = dx / distance * maxDistance;
+    dy = dy / distance * maxDistance;
   }
 
   stickX = dx / maxDistance;
@@ -1240,7 +962,7 @@ function moveStick(e) {
 
   if (themeSelecting) {
     const horizontal =
-      Math.abs(stickX) > 0.48 &&
+      Math.abs(stickX) > .48 &&
       Math.abs(stickX) > Math.abs(stickY);
 
     if (!horizontal) {
@@ -1266,7 +988,6 @@ stick.addEventListener('pointerdown', e => {
 
   target = null;
   stickPointer = e.pointerId;
-
   stick.setPointerCapture(e.pointerId);
   moveStick(e);
 });
@@ -1285,11 +1006,14 @@ stick.addEventListener('pointermove', moveStick);
 
 $('start').addEventListener('click', startGame);
 
+/* FIX: START BUTTON ALSO WORKS IN THEME SELECTOR */
+
 $('startBtn').addEventListener('click', () => {
   if (
     mode === 'ready' ||
     mode === 'won' ||
-    mode === 'paused'
+    mode === 'paused' ||
+    themeSelecting
   ) {
     startGame();
   } else {
@@ -1301,15 +1025,11 @@ $('pause').addEventListener('click', pauseGame);
 $('pauseB').addEventListener('click', pauseGame);
 
 $('catchBtn').addEventListener('pointerdown', e => {
-  if (e.button === 0) {
-    catchTarget();
-  }
+  if (e.button === 0) catchTarget();
 });
 
 $('catchBtn').addEventListener('click', e => {
-  if (e.detail === 0) {
-    catchTarget();
-  }
+  if (e.detail === 0) catchTarget();
 });
 
 $('selectBtn').addEventListener('click', toggleThemeSelector);
@@ -1319,17 +1039,11 @@ $('selectBtn').addEventListener('click', toggleThemeSelector);
 function toggleSound() {
   soundOn = !soundOn;
 
-  $('soundToggle').classList.toggle(
-    'muted',
-    !soundOn
-  );
-
-  $('soundToggle').textContent =
-    soundOn ? '♫' : '♪';
+  $('soundToggle').classList.toggle('muted', !soundOn);
+  $('soundToggle').textContent = soundOn ? '♫' : '♪';
 
   if (!soundOn) {
     music.pause();
-
   } else if (mode === 'play') {
     music.play().catch(() => {});
     tone(660, .08);
@@ -1338,41 +1052,46 @@ function toggleSound() {
   setToast(soundOn ? 'SOUND ON' : 'SOUND OFF');
 }
 
-$('soundToggle').addEventListener(
-  'click',
-  toggleSound
-);
-
+$('soundToggle').addEventListener('click', toggleSound);
 
 /* KEYBOARD SUPPORT */
 
 window.addEventListener('keydown', e => {
   if (themeSelecting) {
-  if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
-    e.preventDefault();
-    stepTheme(-1);
-    return;
-  }
+    if (
+      e.key === 'ArrowLeft' ||
+      e.key.toLowerCase() === 'a'
+    ) {
+      e.preventDefault();
+      stepTheme(-1);
+      return;
+    }
 
-  if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
-    e.preventDefault();
-    stepTheme(1);
-    return;
-  }
+    if (
+      e.key === 'ArrowRight' ||
+      e.key.toLowerCase() === 'd'
+    ) {
+      e.preventDefault();
+      stepTheme(1);
+      return;
+    }
 
-  if (e.key === 'Enter' || e.key === 'Escape') {
-    e.preventDefault();
-    toggleThemeSelector();
-    return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      toggleThemeSelector();
+      return;
+    }
   }
-}
 
   if ([
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    ' '
+    'ArrowUp', 'ArrowDown', 'ArrowLeft',
+    'ArrowRight', ' '
   ].includes(e.key)) {
     e.preventDefault();
   }
@@ -1398,9 +1117,7 @@ window.addEventListener('keydown', e => {
   }
 
   if (e.key === ' ') {
-    if (!e.repeat) {
-      catchTarget();
-    }
+    if (!e.repeat) catchTarget();
     return;
   }
 
@@ -1411,24 +1128,17 @@ window.addEventListener('keyup', e => {
   keys.delete(e.key);
 });
 
-
 /* AUTO PAUSE WHEN TAB IS HIDDEN */
 
-document.addEventListener(
-  'visibilitychange',
-  () => {
-    if (
-      document.hidden &&
-      mode === 'play'
-    ) {
-      pauseGame();
-    }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'play') {
+    pauseGame();
   }
-);
-
+});
 
 /* INITIALIZE */
 
+applyTheme(0);
 reset();
 setMode('ready');
 
