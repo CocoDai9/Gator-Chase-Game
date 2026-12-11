@@ -187,7 +187,7 @@ function applyTheme(index, announce = false) {
   palette.cream = currentTheme.cream;
 
   if (announce) {
-    setToast(`THEME ${themeIndex + 1}/5 · ${currentTheme.name}`);
+    setToast(`THEME ${themeIndex + 1}/5 ${currentTheme.name}`);
   }
 }
 
@@ -205,13 +205,18 @@ function toggleThemeSelector() {
 
   if (themeSelecting) {
     $('timerLabel').textContent = 'CHOOSE THEME';
+
     setToast(
-      `THEME ${themeIndex + 1}/5 · ${currentTheme.name} · MOVE L/R`
+      `MOVE L/R TO CHANGE THEME`
     );
+
     tone(520, .08);
+
   } else {
     $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
+
     setToast(`SET · ${currentTheme.name}`);
+
     tone(760, .1);
   }
 }
@@ -504,11 +509,19 @@ function setMode(next) {
 }
 
 function startGame() {
+  // Always exit theme selection before starting or restarting.
+  themeSelecting = false;
+  themeDirectionLock = 0;
+
+  centerStick();
+
   if (mode !== 'paused') {
     reset();
   }
 
   setMode('play');
+
+  $('timerLabel').textContent = dark ? 'BLACKOUT' : 'DAYLIGHT';
 
   sfx('start');
 
@@ -519,15 +532,20 @@ function startGame() {
 
 function pauseGame() {
   if (mode === 'play') {
+    themeSelecting = false;
+    themeDirectionLock = 0;
+
     setMode('paused');
     sfx('pause');
 
   } else if (mode === 'paused') {
+    themeSelecting = false;
+    themeDirectionLock = 0;
+
     setMode('play');
     sfx('start');
   }
 }
-
 
 /* PARTICLE EFFECTS */
 
