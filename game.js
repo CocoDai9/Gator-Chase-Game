@@ -1,9 +1,5 @@
 'use strict';
 
-/* =================================
-   DOM & CANVAS
-================================= */
-
 const $ = id => document.getElementById(id);
 
 const canvas = document.querySelector('canvas');
@@ -20,11 +16,8 @@ if (!ctx) {
 
 const W = 360;
 const H = 330;
-const GOAL = 20;
-
-/* =================================
-   COLOR PALETTE
-================================= */
+const MAX_HEARTS = 3;
+const MAX_GATOR_SEGMENTS = 12;
 
 const palette = {
   outline: '#244b24',
@@ -33,10 +26,6 @@ const palette = {
   light: '#b8d75a',
   cream: '#e4ef9b'
 };
-
-/* =================================
-   FIVE COLOR THEMES
-================================= */
 
 const themes = [
   {
@@ -161,10 +150,6 @@ let currentTheme = themes[0];
 let themeSelecting = false;
 let themeDirectionLock = 0;
 
-/* =================================
-   APPLY THEME
-================================= */
-
 function applyTheme(index, announce = false) {
   themeIndex = (index + themes.length) % themes.length;
   currentTheme = themes[themeIndex];
@@ -226,10 +211,6 @@ function stepTheme(direction) {
   tone(direction > 0 ? 620 : 480, .06);
 }
 
-/* =================================
-   THEME SELECTOR
-================================= */
-
 function toggleThemeSelector() {
   themeSelecting = !themeSelecting;
 
@@ -275,19 +256,6 @@ function exitThemeSelector() {
   tone(760, .1);
 }
 
-/* =================================
-   GAME DATA
-================================= */
-
-const swimmerColors = [
-  '#d7e77a',
-  '#e7c85e',
-  '#a9d58a',
-  '#e5a96a',
-  '#c5d58b',
-  '#e7df8c'
-];
-
 const startSpots = [
   [42, 48],
   [174, 62],
@@ -310,16 +278,13 @@ const entrySpots = [
   [18, 160]
 ];
 
-/* =================================
-   GAME STATE
-================================= */
-
 let mode = 'ready';
 
 let chain = [];
 let swimmers = [];
 
 let caught = 0;
+let hearts = MAX_HEARTS;
 let score = 0;
 let elapsed = 0;
 let last = 0;
@@ -349,10 +314,6 @@ let audioContext = null;
 const stick = $('stick');
 const knob = $('knob');
 const music = $('backgroundMusic');
-
-/* =================================
-   BOMB SYSTEM
-================================= */
 
 let bombs = [];
 
@@ -495,10 +456,6 @@ function addBombBurst(x, y) {
   }
 }
 
-/* =================================
-   AUDIO SYSTEM
-================================= */
-
 function tone(
   freq = 440,
   duration = .08,
@@ -597,10 +554,6 @@ function stopMusic() {
   }
 }
 
-/* =================================
-   HUD
-================================= */
-
 function setToast(text) {
   const el = $('toast');
 
@@ -619,19 +572,15 @@ function syncHud() {
   $('score').textContent =
     String(score).padStart(5, '0');
 
-  $('caught').textContent =
-    String(caught).padStart(2, '0') + ' / 20';
-
-  $('progressFill').style.width =
-    (caught / GOAL * 100) + '%';
+  const health = $('hearts');
+  health.setAttribute('aria-label', `${hearts} of ${MAX_HEARTS} hearts remaining`);
+  health.querySelectorAll('.heart').forEach((heart, i) => {
+    heart.classList.toggle('empty', i >= hearts);
+  });
 
   $('screenLevel').textContent =
     'LV ' + String(Math.floor(caught / 5) + 1).padStart(2, '0');
 }
-
-/* =================================
-   DAY / NIGHT SYSTEM
-================================= */
 
 function syncLights() {
   const cycle = 20;
@@ -662,10 +611,6 @@ function syncLights() {
     (dark ? 'NIGHT · ' : 'DAY · ') + left + 's';
 }
 
-/* =================================
-   SWIMMERS
-================================= */
-
 function makeSwimmer(x, y, i) {
   return {
     x,
@@ -676,17 +621,11 @@ function makeSwimmer(x, y, i) {
 
     wait: (i % 4) * .12,
 
-    color: swimmerColors[i % swimmerColors.length],
-
-    speed: 45 + Math.max(0, i - 7) * 3.5,
+    speed: Math.min(90, 45 + Math.max(0, i - 7) * 3.5),
 
     phase: Math.random() * 6.28
   };
 }
-
-/* =================================
-   JOYSTICK
-================================= */
 
 function centerStick() {
   stickPointer = null;
@@ -699,10 +638,6 @@ function centerStick() {
   }
 }
 
-/* =================================
-   RESET GAME
-================================= */
-
 function reset() {
   themeSelecting = false;
   themeDirectionLock = 0;
@@ -713,6 +648,7 @@ function reset() {
   }));
 
   caught = 0;
+  hearts = MAX_HEARTS;
   score = 0;
   elapsed = 0;
 
@@ -754,10 +690,6 @@ function reset() {
   centerStick();
 }
 
-/* =================================
-   GAME STATES
-================================= */
-
 function setMode(next) {
   mode = next;
 
@@ -787,30 +719,23 @@ function setMode(next) {
     $('start').textContent = 'RESUME';
   }
 
-  if (next === 'won') {
-    $('title').innerHTML = 'YOU DID<br>IT!';
-
+  if (next === 'over') {
+    $('title').innerHTML = 'GAME<br>OVER';
     $('info').textContent =
-      'All 20 swimmers caught in ' +
-      Math.ceil(elapsed) +
-      ' seconds. King of the swamp!';
-
+      `${score} POINTS · ${Math.floor(elapsed)}s in the swamp. Try for one more!`;
     $('start').textContent = 'PLAY AGAIN';
+    stopMusic();
   }
 
   if (next === 'ready') {
     $('title').innerHTML = 'GATOR<br>CHASE';
 
     $('info').textContent =
-      'A little swamp. Twenty slippery swimmers. One hungry gator.';
+      'Endless swimmers. Catch = +1 point. Bomb = -1 heart. Keep your 3 hearts!';
 
     $('start').textContent = 'START GAME';
   }
 }
-
-/* =================================
-   START / RESTART
-================================= */
 
 function startGame() {
   if (themeSelecting) {
@@ -839,10 +764,6 @@ function startGame() {
   playMusic();
 }
 
-/* =================================
-   PAUSE / RESUME
-================================= */
-
 function pauseGame() {
   if (themeSelecting) {
     exitThemeSelector();
@@ -867,10 +788,6 @@ function pauseGame() {
     playMusic();
   }
 }
-
-/* =================================
-   PARTICLE EFFECTS
-================================= */
 
 function addBurst(x, y, success) {
   const count = success ? 18 : 7;
@@ -902,10 +819,6 @@ function addBurst(x, y, success) {
     });
   }
 }
-
-/* =================================
-   CATCH MECHANIC + BOMB PENALTY
-================================= */
 
 function catchTarget() {
   if (
@@ -960,9 +873,7 @@ function catchTarget() {
   ) {
     bombs = bombs.filter(b => b !== nearestBomb);
 
-    const lostPoints = Math.floor(score * .5);
-
-    score = Math.max(0, score - lostPoints);
+    hearts = Math.max(0, hearts - 1);
 
     flash = .35;
     bombFlash = .35;
@@ -973,7 +884,9 @@ function catchTarget() {
 
     syncHud();
 
-    setToast(`BOOM! -${lostPoints} POINTS`);
+    setToast('BOOM! -1 HEART');
+
+    if (hearts === 0) setMode('over');
 
     return;
   }
@@ -1001,43 +914,27 @@ function catchTarget() {
   addBurst(tip.x, tip.y, true);
 
   caught++;
-  score += 100;
+  score += 1;
 
-  // Add one body segment.
-  chain.push({
-    ...chain[chain.length - 1]
-  });
+  // Keep the gator readable during long endless runs.
+  if (chain.length < MAX_GATOR_SEGMENTS) {
+    chain.push({ ...chain[chain.length - 1] });
+  }
 
   syncHud();
 
   sfx('catch');
 
-  setToast('+100');
+  setToast('+1 POINT');
 
   if (swimmers.length < 8) {
     nextEntry = elapsed + 1.2;
   }
 
-  if (caught >= GOAL) {
-    caught = GOAL;
-
-    syncHud();
-
-    sfx('win');
-
-    setToast('ALL 20 CAUGHT!');
-
-    setMode('won');
-  }
 }
-
-/* =================================
-   SPAWN NEW SWIMMERS
-================================= */
 
 function replenish() {
   if (
-    entrants >= GOAL ||
     swimmers.length >= 8 ||
     elapsed < nextEntry ||
     mode !== 'play'
@@ -1081,10 +978,6 @@ function replenish() {
 
   sfx('splash');
 }
-
-/* =================================
-   GAME UPDATE
-================================= */
 
 function tick(dt) {
   if (
@@ -1303,10 +1196,6 @@ function tick(dt) {
   );
 }
 
-/* =================================
-   PIXEL SPRITES
-================================= */
-
 function pixelSprite(rows, x, y, scale, colors) {
   const left = Math.round(
     x - rows[0].length * scale / 2
@@ -1333,44 +1222,64 @@ function pixelSprite(rows, x, y, scale, colors) {
   });
 }
 
+// Single-ink silhouettes with square cutouts, inspired by offline arcade sprites.
 const gator = [
-  '..ooo.......',
-  '.oeeoooooo..',
-  'ogebllllllo.',
-  'ogggggggglgo',
-  'ogggggggglgo',
-  'ogebllllllo.',
-  '.oeeoooooo..',
-  '..ooo.......'
+  '....###...........',
+  '...#####..........',
+  '..####.##########.',
+  '.#################',
+  '########..........',
+  '#################.',
+  '.#######.#.#.#.#..',
+  '..######..........',
+  '...##..##.........'
 ];
 
-const swimmer = [
-  '..cccc..',
-  '.cccccc.',
-  'cccccccc',
-  '.ssssss.',
-  '.sbsbss.',
-  '..ssss..',
-  '.oowwoo.',
-  'oo....oo'
+const swimmerFrames = [
+  [
+    '.....###.....',
+    '....#####....',
+    '.....###.....',
+    '......#......',
+    '.###########.',
+    '##..#####..##',
+    '....#####....',
+    '....##.##....',
+    '...##...##...',
+    '.###.....###.'
+  ],
+  [
+    '.....###.....',
+    '....#####....',
+    '.....###.....',
+    '##....#....##',
+    '.###########.',
+    '....#####....',
+    '....#####....',
+    '....##.##....',
+    '....##.##....',
+    '...###.###...'
+  ]
 ];
 
 const bombSprite = [
-  '....ff....',
-  '...f..f...',
-  '....ff....',
-  '..oooooo..',
-  '.obbbbbbo.',
-  'obbbbbbbbo',
-  'obbbbbbbbo',
-  '.obbbbbbo.',
-  '..oooooo..',
-  '...oooo...'
+  '.........#...',
+  '......#..#..#',
+  '.......##....',
+  '......#..#...',
+  '.....###.....',
+  '...#######...',
+  '..#########..',
+  '.###########.',
+  '.###########.',
+  '.###########.',
+  '..#########..',
+  '...#######...'
 ];
 
-/* =================================
-   WATER ENVIRONMENT
-================================= */
+function spriteInk() {
+  return dark ? currentTheme.screenLight : currentTheme.screenDark;
+}
 
 function drawWater() {
   ctx.fillStyle = dark
@@ -1432,10 +1341,6 @@ function drawWater() {
     H - 6
   );
 }
-
-/* =================================
-   RENDER GAME
-================================= */
 
 function draw() {
   if (
@@ -1541,17 +1446,11 @@ function draw() {
     const bob = Math.sin(s.phase) * 1.5;
 
     pixelSprite(
-      swimmer,
+      swimmerFrames[Math.floor(s.phase * 2) % swimmerFrames.length],
       s.x,
-      s.y + bob,
-      3,
-      {
-        c: s.color,
-        s: '#e7d69a',
-        b: '#203a2a',
-        o: palette.deep,
-        w: '#dbe99b'
-      }
+      s.y + Math.round(bob),
+      2,
+      { '#': spriteInk() }
     );
   }
 
@@ -1570,39 +1469,13 @@ function draw() {
 
     const bob = Math.sin(b.phase) * 1.5;
 
-    // Bomb body.
     pixelSprite(
       bombSprite,
       b.x,
-      b.y + bob,
-      3,
-      {
-        o: '#171717',
-        b: '#292929',
-        f: '#ff5544'
-      }
+      b.y + Math.round(bob),
+      2,
+      { '#': spriteInk() }
     );
-
-    // Flashing fuse spark.
-    if (Math.sin(b.phase * 3) > -.2) {
-      ctx.fillStyle = '#ffe45c';
-
-      ctx.fillRect(
-        Math.round(b.x + 7),
-        Math.round(b.y - 18 + bob),
-        4,
-        4
-      );
-
-      ctx.fillStyle = '#ff7444';
-
-      ctx.fillRect(
-        Math.round(b.x + 10),
-        Math.round(b.y - 22 + bob),
-        2,
-        2
-      );
-    }
   }
 
   /* CATCH RANGE */
@@ -1664,33 +1537,15 @@ function draw() {
     );
 
     const body = i === chain.length - 1
-      ? [
-          '..oo..',
-          '.oggo.',
-          'ogllgo',
-          '.oggo.',
-          '..oo..'
-        ]
-      : [
-          '.oooo.',
-          'ogllgo',
-          'oggggo',
-          'ogllgo',
-          '.oooo.'
-        ];
+      ? ['##....', '####..', '######', '####..', '##....']
+      : ['..#.#...', '.######.', '########', '########', '.######.', '..#..#..'];
 
     pixelSprite(
       i === 0 ? gator : body,
       0,
       0,
-      3,
-      {
-        o: palette.outline,
-        g: palette.mid,
-        l: palette.light,
-        e: palette.cream,
-        b: palette.deep
-      }
+      2,
+      { '#': spriteInk() }
     );
 
     ctx.restore();
@@ -1741,10 +1596,6 @@ function draw() {
   }
 }
 
-/* =================================
-   ANIMATION LOOP
-================================= */
-
 function frame(t) {
   const dt = Math.min(
     .04,
@@ -1758,10 +1609,6 @@ function frame(t) {
 
   requestAnimationFrame(frame);
 }
-
-/* =================================
-   POINTER MOVEMENT
-================================= */
 
 function aim(e) {
   const b = canvas.getBoundingClientRect();
@@ -1808,10 +1655,6 @@ canvas.addEventListener('pointerup', e => {
 canvas.addEventListener('pointercancel', () => {
   target = null;
 });
-
-/* =================================
-   ANALOG JOYSTICK
-================================= */
 
 function moveStick(e) {
   if (e.pointerId !== stickPointer) return;
@@ -1900,10 +1743,6 @@ stick.addEventListener('pointermove', moveStick);
   });
 });
 
-/* =================================
-   START BUTTON HANDLING
-================================= */
-
 $('start').addEventListener('click', () => {
   startGame();
 });
@@ -1916,7 +1755,7 @@ $('startBtn').addEventListener('click', () => {
 
   if (
     mode === 'ready' ||
-    mode === 'won' ||
+    mode === 'over' ||
     mode === 'paused'
   ) {
     startGame();
@@ -1926,16 +1765,8 @@ $('startBtn').addEventListener('click', () => {
   }
 });
 
-/* =================================
-   PAUSE BUTTONS
-================================= */
-
 $('pause').addEventListener('click', pauseGame);
 $('pauseB').addEventListener('click', pauseGame);
-
-/* =================================
-   CATCH BUTTON
-================================= */
 
 $('catchBtn').addEventListener('pointerdown', e => {
   if (e.button === 0) {
@@ -1950,18 +1781,10 @@ $('catchBtn').addEventListener('click', e => {
   }
 });
 
-/* =================================
-   SELECT BUTTON
-================================= */
-
 $('selectBtn').addEventListener(
   'click',
   toggleThemeSelector
 );
-
-/* =================================
-   SOUND TOGGLE
-================================= */
 
 function toggleSound() {
   soundOn = !soundOn;
@@ -1994,10 +1817,6 @@ $('soundToggle').addEventListener(
   'click',
   toggleSound
 );
-
-/* =================================
-   KEYBOARD SUPPORT
-================================= */
 
 function normalizeKey(key) {
   return key.length === 1
@@ -2072,7 +1891,7 @@ window.addEventListener('keydown', e => {
     (
       mode === 'ready' ||
       mode === 'paused' ||
-      mode === 'won'
+      mode === 'over'
     )
   ) {
     startGame();
@@ -2112,10 +1931,6 @@ window.addEventListener('keyup', e => {
   keys.delete(normalizeKey(e.key));
 });
 
-/* =================================
-   CLEAR INPUT WHEN WINDOW LOSES FOCUS
-================================= */
-
 window.addEventListener('blur', () => {
   keys.clear();
 
@@ -2123,10 +1938,6 @@ window.addEventListener('blur', () => {
 
   centerStick();
 });
-
-/* =================================
-   AUTO PAUSE WHEN TAB IS HIDDEN
-================================= */
 
 document.addEventListener('visibilitychange', () => {
   if (
@@ -2136,10 +1947,6 @@ document.addEventListener('visibilitychange', () => {
     pauseGame();
   }
 });
-
-/* =================================
-   INITIALIZE
-================================= */
 
 applyTheme(0);
 

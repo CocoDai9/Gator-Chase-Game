@@ -6,6 +6,8 @@ Open this folder in VS Code. Double-click index.html in Finder to play offline. 
 - styles.css sets the layout, colors and joystick appearance.
 - game.js handles steering, drawing, swimmer movement, spawning and blackouts.
 
-Use the arrow keys to steer and Space to catch, or use the joystick and Catch button. Catch 20 swimmers to finish a round.
+Use the arrow keys or WASD to steer and Space to catch, or use the joystick and Catch button. Catch swimmers for 1 point each in an endless run. Start with 3 hearts; catching a bomb costs 1 heart. At zero hearts, the game ends and you can play again. Missing a catch costs no hearts or points.
 
-To tune the difficulty, edit the speed calculation inside swimmer(). The opening swimmers move at 63 game units per second. Each new arrival gains another 4. The daylightSeconds and nightSeconds constants set the light cycle.
+The gator, swimmers, and bombs use flat, single-ink pixel silhouettes. Select cycles the existing color themes. Day and night continue throughout the run.
+
+To tune difficulty, edit the capped speed in makeSwimmer(). The gator grows up to MAX_GATOR_SEGMENTS segments. MAX_HEARTS sets starting health. syncLights() controls the day/night cycle.

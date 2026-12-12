@@ -1,14 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
-/* =========================================
-   GATOR CHASE — POCKET ARCADE
-   CLEAN CSS VERSION
-========================================= */
-
-/* =========================================
-   1. THEME VARIABLES
-========================================= */
-
 :root {
   --shell: #d8d5c8;
   --shell-light: #eeecdf;
@@ -30,10 +21,6 @@
 
   --pixel: 'Press Start 2P', 'Courier New', monospace;
 }
-
-/* =========================================
-   2. GLOBAL RESET
-========================================= */
 
 * {
   box-sizing: border-box;
@@ -112,10 +99,6 @@ button:disabled {
   cursor: default;
 }
 
-/* =========================================
-   3. HANDHELD DEVICE
-========================================= */
-
 .device {
   position: relative;
   z-index: 1;
@@ -151,10 +134,6 @@ button:disabled {
     background .5s,
     box-shadow .3s;
 }
-
-/* =========================================
-   4. TOP POWER AREA
-========================================= */
 
 .device-top {
   height: 27px;
@@ -222,10 +201,6 @@ button:disabled {
 .sound-button.muted {
   opacity: .48;
 }
-
-/* =========================================
-   5. SCREEN BEZEL
-========================================= */
 
 .screen-bezel {
   padding: 7px;
@@ -304,10 +279,6 @@ button:disabled {
     inset 0 0 35px #0b201c99;
 }
 
-/* =========================================
-   6. SCREEN HEADER
-========================================= */
-
 .screen-topline,
 .screen-footer {
   display: flex;
@@ -325,10 +296,6 @@ button:disabled {
 
   border-bottom: 1px solid #34562d55;
 }
-
-/* =========================================
-   7. GAME HUD
-========================================= */
 
 .hud {
   display: grid;
@@ -368,30 +335,31 @@ button:disabled {
   font-size: 8px;
 }
 
-/* Progress bar */
-
-.progress-track {
-  height: 5px;
-
-  border: 1px solid var(--screen-dark);
-
-  padding: 1px;
+/* Three square-pixel hearts. Empty slots stay visible after damage. */
+.hearts {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 14px;
 }
 
-.progress-track i {
+.heart {
   display: block;
-
-  height: 100%;
-  width: 0;
-
-  background: var(--screen-dark);
-
-  transition: width .25s;
+  width: 14px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 16.67%, 14.29% 16.67%, 14.29% 0,
+    42.86% 0, 42.86% 16.67%, 57.14% 16.67%, 57.14% 0,
+    85.71% 0, 85.71% 16.67%, 100% 16.67%, 100% 50%,
+    85.71% 50%, 85.71% 66.67%, 71.43% 66.67%,
+    71.43% 83.33%, 57.14% 83.33%, 57.14% 100%,
+    42.86% 100%, 42.86% 83.33%, 28.57% 83.33%,
+    28.57% 66.67%, 14.29% 66.67%, 14.29% 50%, 0 50%);
 }
 
-/* =========================================
-   8. GAME POND
-========================================= */
+.heart.empty {
+  opacity: .2;
+}
 
 .pond {
   position: relative;
@@ -421,10 +389,6 @@ button:disabled {
 .screen.night .pond {
   background: var(--water-night);
 }
-
-/* =========================================
-   9. SCREEN FOOTER & PAUSE
-========================================= */
 
 .screen-footer {
   padding-top: 5px;
@@ -463,10 +427,6 @@ button:disabled {
 .pause-screen:disabled {
   opacity: .22;
 }
-
-/* =========================================
-   10. GAME OVERLAY & POPUPS
-========================================= */
 
 .cover {
   position: absolute;
@@ -589,10 +549,6 @@ button:disabled {
     inset 2px 2px #0003;
 }
 
-/* =========================================
-   11. NOTIFICATION TOAST
-========================================= */
-
 .toast {
   position: absolute;
 
@@ -619,10 +575,6 @@ button:disabled {
 .toast.show {
   animation: toast-pop .85s steps(5) both;
 }
-
-/* =========================================
-   12. DEVICE BRANDING
-========================================= */
 
 .model-label {
   display: flex;
@@ -651,10 +603,6 @@ button:disabled {
   color: #858379;
 }
 
-/* =========================================
-   13. MAIN CONTROLS LAYOUT
-========================================= */
-
 .controls {
   display: flex;
 
@@ -667,10 +615,6 @@ button:disabled {
 .dpad-wrap {
   width: 48%;
 }
-
-/* =========================================
-   14. ANALOG JOYSTICK
-========================================= */
 
 #stick,
 .dpad {
@@ -770,10 +714,6 @@ button:disabled {
   background: #c1d49b;
 }
 
-/* =========================================
-   15. A / B ACTION BUTTONS
-========================================= */
-
 .action-wrap {
   position: relative;
 
@@ -853,10 +793,6 @@ button:disabled {
   top: 0;
 }
 
-/* =========================================
-   16. SELECT / START BUTTONS
-========================================= */
-
 .utility-controls {
   position: relative;
 
@@ -906,10 +842,6 @@ button:disabled {
   transform: translateY(2px);
 }
 
-/* =========================================
-   17. SPEAKER
-========================================= */
-
 .speaker {
   position: absolute;
 
@@ -937,10 +869,6 @@ button:disabled {
     inset 1px 1px 2px #77766d;
 }
 
-/* =========================================
-   18. DEVICE FOOTER
-========================================= */
-
 .device-footer {
   text-align: center;
 
@@ -956,10 +884,6 @@ button:disabled {
 .device-footer span {
   padding: 0 4px;
 }
-
-/* =========================================
-   19. ANIMATIONS
-========================================= */
 
 @keyframes blink {
   50% {
@@ -1011,10 +935,6 @@ button:disabled {
       scale(1.1);
   }
 }
-
-/* =========================================
-   20. MEDIUM HEIGHT SCREENS
-========================================= */
 
 @media (max-height: 700px) {
 
@@ -1082,10 +1002,6 @@ button:disabled {
     padding-top: 4px;
   }
 }
-
-/* =========================================
-   21. SHORT HEIGHT SCREENS
-========================================= */
 
 @media (max-height: 560px) {
 
@@ -1186,10 +1102,6 @@ button:disabled {
   }
 }
 
-/* =========================================
-   22. MOBILE WIDTH
-========================================= */
-
 @media (max-width: 390px) {
 
   body {
@@ -1230,10 +1142,6 @@ button:disabled {
     font-size: 20px;
   }
 }
-
-/* =========================================
-   23. VERY SMALL MOBILE
-========================================= */
 
 @media (max-width: 340px) {
 
@@ -1278,10 +1186,6 @@ button:disabled {
   }
 }
 
-/* =========================================
-   24. POPUP SMALL SCREEN ADJUSTMENTS
-========================================= */
-
 @media (max-height: 560px) {
 
   .cover {
@@ -1308,10 +1212,6 @@ button:disabled {
     padding: 8px 10px;
   }
 }
-
-/* =========================================
-   25. ACCESSIBILITY
-========================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
