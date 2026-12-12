@@ -8,6 +8,6 @@ Open this folder in VS Code. Double-click index.html in Finder to play offline. 
 
 Use the arrow keys or WASD to steer and Space to catch, or use the joystick and Catch button. Catch swimmers for 1 point each in an endless run. Start with 3 hearts; catching a bomb costs 1 heart. At zero hearts, the game ends and you can play again. Missing a catch costs no hearts or points.
 
-The gator, swimmers, and bombs use flat, single-ink pixel silhouettes. Select cycles the existing color themes. Day and night continue throughout the run.
+The gator keeps its original colors and pixel art. Swimmers and bombs keep their original shapes and sizes with flat, single-ink styling. Select cycles the existing color themes. Day and night continue throughout the run.
 
 To tune difficulty, edit the capped speed in makeSwimmer(). The gator grows up to MAX_GATOR_SEGMENTS segments. MAX_HEARTS sets starting health. syncLights() controls the day/night cycle.

@@ -1222,59 +1222,39 @@ function pixelSprite(rows, x, y, scale, colors) {
   });
 }
 
-// Single-ink silhouettes with square cutouts, inspired by offline arcade sprites.
 const gator = [
-  '....###...........',
-  '...#####..........',
-  '..####.##########.',
-  '.#################',
-  '########..........',
-  '#################.',
-  '.#######.#.#.#.#..',
-  '..######..........',
-  '...##..##.........'
+  '..ooo.......',
+  '.oeeoooooo..',
+  'ogebllllllo.',
+  'ogggggggglgo',
+  'ogggggggglgo',
+  'ogebllllllo.',
+  '.oeeoooooo..',
+  '..ooo.......'
 ];
 
-const swimmerFrames = [
-  [
-    '.....###.....',
-    '....#####....',
-    '.....###.....',
-    '......#......',
-    '.###########.',
-    '##..#####..##',
-    '....#####....',
-    '....##.##....',
-    '...##...##...',
-    '.###.....###.'
-  ],
-  [
-    '.....###.....',
-    '....#####....',
-    '.....###.....',
-    '##....#....##',
-    '.###########.',
-    '....#####....',
-    '....#####....',
-    '....##.##....',
-    '....##.##....',
-    '...###.###...'
-  ]
+const swimmer = [
+  '..cccc..',
+  '.cccccc.',
+  'cccccccc',
+  '.ssssss.',
+  '.sbsbss.',
+  '..ssss..',
+  '.oowwoo.',
+  'oo....oo'
 ];
 
 const bombSprite = [
-  '.........#...',
-  '......#..#..#',
-  '.......##....',
-  '......#..#...',
-  '.....###.....',
-  '...#######...',
-  '..#########..',
-  '.###########.',
-  '.###########.',
-  '.###########.',
-  '..#########..',
-  '...#######...'
+  '....ff....',
+  '...f..f...',
+  '....ff....',
+  '..oooooo..',
+  '.obbbbbbo.',
+  'obbbbbbbbo',
+  'obbbbbbbbo',
+  '.obbbbbbo.',
+  '..oooooo..',
+  '...oooo...'
 ];
 
 function spriteInk() {
@@ -1446,11 +1426,17 @@ function draw() {
     const bob = Math.sin(s.phase) * 1.5;
 
     pixelSprite(
-      swimmerFrames[Math.floor(s.phase * 2) % swimmerFrames.length],
+      swimmer,
       s.x,
-      s.y + Math.round(bob),
-      2,
-      { '#': spriteInk() }
+      s.y + bob,
+      3,
+      {
+        c: spriteInk(),
+        s: spriteInk(),
+        b: dark ? currentTheme.waterNight : currentTheme.waterDay,
+        o: spriteInk(),
+        w: spriteInk()
+      }
     );
   }
 
@@ -1469,13 +1455,39 @@ function draw() {
 
     const bob = Math.sin(b.phase) * 1.5;
 
+    // Bomb body.
     pixelSprite(
       bombSprite,
       b.x,
-      b.y + Math.round(bob),
-      2,
-      { '#': spriteInk() }
+      b.y + bob,
+      3,
+      {
+        o: spriteInk(),
+        b: spriteInk(),
+        f: spriteInk()
+      }
     );
+
+    // Flashing fuse spark.
+    if (Math.sin(b.phase * 3) > -.2) {
+      ctx.fillStyle = spriteInk();
+
+      ctx.fillRect(
+        Math.round(b.x + 7),
+        Math.round(b.y - 18 + bob),
+        4,
+        4
+      );
+
+      ctx.fillStyle = spriteInk();
+
+      ctx.fillRect(
+        Math.round(b.x + 10),
+        Math.round(b.y - 22 + bob),
+        2,
+        2
+      );
+    }
   }
 
   /* CATCH RANGE */
@@ -1537,15 +1549,33 @@ function draw() {
     );
 
     const body = i === chain.length - 1
-      ? ['##....', '####..', '######', '####..', '##....']
-      : ['..#.#...', '.######.', '########', '########', '.######.', '..#..#..'];
+      ? [
+          '..oo..',
+          '.oggo.',
+          'ogllgo',
+          '.oggo.',
+          '..oo..'
+        ]
+      : [
+          '.oooo.',
+          'ogllgo',
+          'oggggo',
+          'ogllgo',
+          '.oooo.'
+        ];
 
     pixelSprite(
       i === 0 ? gator : body,
       0,
       0,
-      2,
-      { '#': spriteInk() }
+      3,
+      {
+        o: palette.outline,
+        g: palette.mid,
+        l: palette.light,
+        e: palette.cream,
+        b: palette.deep
+      }
     );
 
     ctx.restore();
